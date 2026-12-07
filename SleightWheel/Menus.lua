@@ -21,7 +21,7 @@ SW.defaultMenus = {
         {"Empty", false, "INV_Misc_QuestionMark"},
     }},
     { name = "Emotes", items = {
-        {"Sigh", "SIGH", "Spell_Shadow_Sleep", "emote"},
+        {"Sigh", "SIGH", "INV_Misc_Note_01", "emote"},
         {"Laugh", "LAUGH", "INV_Misc_Book_09", "emote"},
         {"Cheer", "CHEER", "Ability_Warrior_BattleShout", "emote"},
         {"Wave", "WAVE", "INV_Gauntlets_05", "emote"},
@@ -100,6 +100,8 @@ function SW.LoadMenus()
         for _,item in ipairs(m.items) do
             if item[2]=="PROFESSIONS" and item[3]=="INV_Misc_Hammer_01" and not item.iconOverride then
                 item[3]="Trade_BlackSmithing"
+            elseif item[2]=="SIGH" and item[3]=="Spell_Shadow_Sleep" and not item.iconOverride then
+                item[3]="INV_Misc_Note_01"
             elseif item[2]=="SW_SETTINGS" and item[3]=="INV_Misc_Gear_01" and not item.iconOverride then
                 item[3]=SW.brandIcon
             end
