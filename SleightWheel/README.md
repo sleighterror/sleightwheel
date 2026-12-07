@@ -1,0 +1,24 @@
+# SleightWheel
+
+**Your game. Your controls. Your wheel.**
+
+Free, open-source directional radial menus for WoW Forever (interface 16001). Designed for gaming keypads and ordinary keyboards; no vendor software required.
+
+## Installation
+Extract the ZIP so `Interface/AddOns/SleightWheel/SleightWheel.toc` exists in your game client. Enable the addon and reload. Back up your SavedVariables before upgrading.
+
+## Quick start
+Double-tap Left Alt, press an arrow (overlap two for diagonals), then release all directional keys to select. Scroll to switch wheels. Repeat activation, right-click, Escape or F12 to cancel. `/swheel` toggles the wheel; `/swheel settings` opens management. Left-click the minimap icon for settings; right-click for the wheel.
+
+Customize activation, direction keys, appearance, macros and nested wheels in management. Existing WoW macros are referenced by name, not copied. Macro actions require directional input. No global action-bar settings are changed.
+
+## Compatibility and limitations
+- Windows and Bazzite tested on earlier release candidates; 0.9.10 awaits in-game regression testing.
+- Combat use is intentionally disabled.
+- Nameplate toggles and autorun are not supported.
+- A reported group aura Lua error remains under investigation; attribution is unconfirmed.
+- Fresh installs have Interface, Utilities and Emotes wheels. Existing layouts are preserved; retired actions become empty slots.
+- Full configuration imports replace settings; export a backup first.
+- Forever distribution policy review is pending. Not an official Blizzard or Forever product.
+
+MIT licensed. Website: https://sleighterror.com

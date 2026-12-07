@@ -1,0 +1,5 @@
+<Bindings>
+    <Binding name="SLEIGHTWHEEL_TOGGLE" header="SLEIGHTWHEEL">
+        SleightWheel_Toggle()
+    </Binding>
+</Bindings>
