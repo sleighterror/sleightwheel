@@ -49,7 +49,7 @@ local function keyButton(key,caption,x,y)
     b:SetScript("OnKeyDown",function(self,k)
         self:EnableKeyboard(false); capture=nil
         if k~="ESCAPE" then
-            local valid = k:match("^[A-Z0-9]$") or k:match("^NUMPAD%d$") or k=="UP" or k=="DOWN" or k=="LEFT" or k=="RIGHT" or k=="SPACE" or k=="TAB" or k=="HOME" or k=="END" or k=="PAGEUP" or k=="PAGEDOWN" or k=="INSERT" or k=="DELETE" or (k:match("^F%d+$") and k~="F12")
+            local valid = SW.ValidDirectionKey(k) and k~=SW.config.activationKey
             if valid then
                 for _,other in ipairs({"upKey","downKey","leftKey","rightKey"}) do
                     if other~=key and SW.config[other]==k then print("SleightWheel: Direction key already assigned."); refresh(); return end
