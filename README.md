@@ -16,7 +16,7 @@ Customize activation, direction keys, appearance, macros and nested wheels in ma
 Branding and screenshots are kept in `assets/`. The in-game icon is `SleightWheel/Media/SleightWheelIcon.tga`; include it in addon ZIPs.
 
 ## Compatibility and limitations
-- Earlier builds tested on Windows and Bazzite; 0.9.13 requires in-game regression testing before merge.
+- Earlier builds tested on Windows and Bazzite; 0.9.14 requires in-game regression testing before merge.
 - Combat use is intentionally disabled.
 - Nameplate toggles and autorun are not supported.
 - A reported group aura Lua error remains under investigation; attribution is unconfirmed.
