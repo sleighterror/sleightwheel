@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.9.11
+- Harden configuration loading, import directional keys, nested links, and missing-macro checks.
+- Align in-game and import key validation; preserve the existing SW1 interchange format.
+- Correct CI Lua syntax failure handling, version tag checks, and upgrade GitHub Actions.
+- Pending: in-game regression testing before merge.
+
 ## 0.9.10
 - Remove in-game donation link and solicitation.
 - Adopt MIT license and expand documentation.
