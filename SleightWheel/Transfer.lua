@@ -8,7 +8,7 @@ local function validSetting(k,v)
  if type(v)=='number' then local r=ranges[k] or {0,1}; return v>=r[1] and v<=r[2] end
  if k=='activationKey' then return ({LALT=true,RALT=true,LCTRL=true,RCTRL=true,LSHIFT=true,RSHIFT=true,NONE=true})[v] end
  if k=='activationMode' then return ({single=true,double=true,hold=true})[v] end
- if type(v)=='string' then return #v<=40 and v:match('^[%w%p]+$')~=nil end
+ if type(v)=='string' then return SW.ValidDirectionKey(v) end
  return true
 end
 function SW.ExportData(index)
@@ -30,11 +30,12 @@ function SW.ParseTransfer(code)
  local allowed={}; for _,it in ipairs(SW.catalog) do if it[2] and it[4]~='macro' and it[4]~='wheel' then allowed[(it[4] or 'binding')..':'..it[2]]=true end end
  for j=1,count do local id,name=get(),get(); assert(id~='' and #id<=128 and not seen[id] and name~='' and #name<=256,'Invalid wheel'); seen[id]=true; local m={id=id,name=name,items={}}; list[j]=m
   for i=1,8 do local label,action,icon,itype,kind,io,lo=get(),get(),get(),get(),get(),get(),get(); assert(#label<=256 and #action<=256 and #icon<=512 and (itype=='n' or itype=='s') and (io=='0' or io=='1') and (lo=='0' or lo=='1'),'Invalid segment'); if itype=='n' then icon=tonumber(icon); assert(icon and icon>0 and icon<2147483648 and icon%1==0,'Invalid icon') end
-   assert(kind=='binding' or kind=='emote' or kind=='addon' or kind=='macro' or kind=='wheel','Invalid action type'); if SW.IsRetiredAction(kind,action) then label,action,icon,io,lo='Empty','','INV_Misc_QuestionMark','0','0' end; assert(action=='' or kind=='macro' or kind=='wheel' or allowed[kind..':'..action],'Unknown action'); if kind=='macro' and action~='' and GetMacroIndexByName(action)==0 then missing=missing+1 end
+   assert(kind=='binding' or kind=='emote' or kind=='addon' or kind=='macro' or kind=='wheel','Invalid action type'); if SW.IsRetiredAction(kind,action) then label,action,icon,io,lo='Empty','','INV_Misc_QuestionMark','0','0' end; assert(action=='' or kind=='macro' or kind=='wheel' or allowed[kind..':'..action],'Unknown action'); if kind=='macro' and action~='' and (tonumber(GetMacroIndexByName(action)) or 0)<=0 then missing=missing+1 end
    m.items[i]={label,action~='' and action or false,icon,kind,iconOverride=io=='1' or nil,labelOverride=lo=='1' or nil}
   end
  end
- local config={}; if mode=='all' then for _,k in ipairs(keys) do local v=get(); local t=type(SW.defaults[k]); if t=='number' then v=tonumber(v) elseif t=='boolean' then assert(v=='true' or v=='false','Invalid boolean'); v=v=='true' end; assert(validSetting(k,v),'Invalid setting: '..k); config[k]=v end; local seenKeys={}; for _,k in ipairs({'upKey','downKey','leftKey','rightKey'}) do assert(not seenKeys[config[k]] and config[k]~=config.activationKey,'Conflicting directional keys'); seenKeys[config[k]]=true end end
+ for _,m in ipairs(list) do for _,item in ipairs(m.items) do if item[4]=='wheel' and item[2] and not seen[item[2]] then error('Unknown linked wheel') end end end
+ local config={}; if mode=='all' then for _,k in ipairs(keys) do local v=get(); local t=type(SW.defaults[k]); if t=='number' then v=tonumber(v) elseif t=='boolean' then assert(v=='true' or v=='false','Invalid boolean'); v=v=='true' end; assert(validSetting(k,v),'Invalid setting: '..k); config[k]=v end; assert(SW.ValidDirectionSettings(config),'Invalid or conflicting directional keys') end
  assert(pos==#raw+1,'Unexpected trailing data'); return {mode=mode,list=list,config=config,missing=missing}
 end
 function SW.ApplyTransfer(data)
