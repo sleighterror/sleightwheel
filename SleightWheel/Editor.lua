@@ -1,7 +1,7 @@
 local _, SW = ...
 local f=CreateFrame("Frame","SleightWheelEditor",UIParent,"BackdropTemplate")
 SW.editor=f
-f:SetSize(620,540); f:SetPoint("CENTER"); f:SetFrameStrata("FULLSCREEN_DIALOG")
+f:SetSize(620,600); f:SetPoint("CENTER"); f:SetFrameStrata("FULLSCREEN_DIALOG")
 f:SetBackdrop({bgFile="Interface\\Buttons\\WHITE8X8",edgeFile="Interface\\Tooltips\\UI-Tooltip-Border",edgeSize=16}); f:SetBackdropColor(.04,.04,.06,.98)
 f:EnableMouse(true); f:SetMovable(true); f:RegisterForDrag("LeftButton"); f:SetScript("OnDragStart",f.StartMoving); f:SetScript("OnDragStop",f.StopMovingOrSizing); f:Hide()
 local wheel,slot=1,1
@@ -79,7 +79,7 @@ button("Clear segment",330,-430,255,change(function() SW.menus[wheel].items[slot
 StaticPopupDialogs.SLEIGHTWHEEL_RESET={text="Replace all custom wheels with defaults?",button1="Reset",button2="Cancel",timeout=0,whileDead=true,hideOnEscape=true,OnAccept=function() if not InCombatLockdown() then SW.ResetMenus(); wheel=1; slot=1; refresh() end end}
 button("Restore default wheels",20,-485,220,function() showConfirmation("SLEIGHTWHEEL_RESET") end)
 button("Done",470,-485,115,function() SW.CloseManagement() end)
-label("Changes save automatically.",20,-518)
+label("Changes save automatically.",20,-568)
 refresh=function()
  wheel=math.max(1,math.min(wheel,#SW.menus)); SW.page=math.min(SW.page,#SW.menus)
  counter:SetText(wheel.." / "..#SW.menus); name:SetText(SW.menus[wheel].name)
@@ -92,4 +92,4 @@ local events=CreateFrame("Frame"); events:RegisterEvent("PLAYER_REGEN_DISABLED")
 
 
 button("Browse icons",330,-460,255,function() SW.OpenIcons(f,function(v) if not InCombatLockdown() then current()[3]=v; current().iconOverride=true; refresh() end end) end)
-button("Import / Export",330,-518,255,function() SW.OpenTransfer(wheel) end)
+button("Import / Export",330,-535,255,function() SW.OpenTransfer(wheel) end)
