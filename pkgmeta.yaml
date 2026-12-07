@@ -1,0 +1,15 @@
+# CurseForge automatic packaging for the SleightWheel source repository.
+# Only the actual WoW addon folder belongs in the installable archive.
+package-as: SleightWheel
+enable-nolib-creation: no
+ignore:
+  - .github
+  - assets
+  - docs
+  - scripts
+  - README.md
+  - CHANGELOG.md
+manual-changelog:
+  filename: CHANGELOG.md
+  markup-type: markdown
+license-output: LICENSE
