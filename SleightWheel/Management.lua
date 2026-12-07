@@ -1,7 +1,7 @@
 local _,SW=...
 local root=CreateFrame("Frame","SleightWheelManagement",UIParent,"BackdropTemplate")
 SW.management=root
-root:SetSize(660,640); root:SetPoint("CENTER"); root:SetFrameStrata("FULLSCREEN_DIALOG"); root:SetClampedToScreen(true)
+root:SetSize(660,720); root:SetPoint("CENTER"); root:SetFrameStrata("FULLSCREEN_DIALOG"); root:SetClampedToScreen(true)
 root:SetBackdrop({bgFile="Interface\\Buttons\\WHITE8X8",edgeFile="Interface\\Tooltips\\UI-Tooltip-Border",edgeSize=16}); root:SetBackdropColor(.035,.035,.05,1)
 root:EnableMouse(true); root:SetMovable(true); root:Hide()
 local function button(parent,text,w,x,y,fn)
@@ -61,7 +61,7 @@ end)
 button(ap,"Toggle visual preview",195,22,-390,function() preview=not preview; pv:SetShown(preview) end)
 -- Standalone minimap launcher; no external libraries required.
 local mini=CreateFrame("Button","SleightWheelMinimapButton",Minimap); mini:SetSize(32,32); mini:SetFrameStrata("MEDIUM"); mini:RegisterForClicks("LeftButtonUp","RightButtonUp"); mini:RegisterForDrag("LeftButton"); mini:Hide()
-local icon=mini:CreateTexture(nil,"ARTWORK"); icon:SetSize(20,20); icon:SetPoint("CENTER"); icon:SetTexture("Interface\\Icons\\INV_Misc_Compass_01")
+local icon=mini:CreateTexture(nil,"ARTWORK"); icon:SetSize(20,20); icon:SetPoint("CENTER"); icon:SetTexture(SW.brandIcon)
 local border=mini:CreateTexture(nil,"OVERLAY"); border:SetSize(52,52); border:SetPoint("TOPLEFT"); border:SetTexture("Interface\\Minimap\\MiniMap-TrackingBorder")
 mini:SetHighlightTexture("Interface\\Minimap\\UI-Minimap-ZoomButton-Highlight")
 function SW.RefreshMinimap()
@@ -70,7 +70,7 @@ end
 mini:SetScript("OnClick",function(_,key) if key=="RightButton" then SleightWheel_Toggle() else if root:IsShown() then root:Hide() else SW.OpenManagement() end end end)
 mini:SetScript("OnDragStart",function(self) self:SetScript("OnUpdate",function() local x,y=GetCursorPosition(); local scale=Minimap:GetEffectiveScale(); local mx,my=Minimap:GetCenter(); SW.config.minimapAngle=math.deg(math.atan2(y/scale-my,x/scale-mx)); SW.RefreshMinimap() end) end)
 mini:SetScript("OnDragStop",function(self) self:SetScript("OnUpdate",nil) end)
-mini:SetScript("OnEnter",function(self) GameTooltip:SetOwner(self,"ANCHOR_LEFT"); GameTooltip:SetText("SleightWheel"); GameTooltip:AddLine("Left: settings | Right: wheel | Drag: move",1,1,1); GameTooltip:Show() end); mini:SetScript("OnLeave",function() GameTooltip:Hide() end)
+mini:SetScript("OnEnter",function(self) GameTooltip:SetOwner(self,"ANCHOR_LEFT"); GameTooltip:SetText("SleightWheel"); GameTooltip:AddLine("Left-click: Settings",1,1,1); GameTooltip:AddLine("Right-click: Open wheel",1,1,1); GameTooltip:AddLine("Left-drag: Move icon",.7,.7,.7); GameTooltip:Show() end); mini:SetScript("OnLeave",function() GameTooltip:Hide() end)
 function SW.RegisterSettings()
  if Settings and Settings.RegisterCanvasLayoutCategory and Settings.RegisterAddOnCategory then
   local p=CreateFrame("Frame",nil,UIParent); p.name="SleightWheel"; button(p,"Open SleightWheel",220,20,-30,function() SW.OpenManagement() end)

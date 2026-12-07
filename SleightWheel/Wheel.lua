@@ -33,7 +33,10 @@ SW.page = 1
 for i = 1, 8 do
     local index = i
     local angle = math.rad(90 - (i-1)*45)
-    local b = CreateFrame("Button", nil, panel)
+    -- Secure button keeps Blizzard macro execution on the hardware mouse click.
+    local b = CreateFrame("Button", nil, panel, "SecureActionButtonTemplate")
+    b:RegisterForClicks("LeftButtonUp")
+    b:SetAttribute("useOnKeyDown", false)
     b:SetSize(48,48)
     b:SetPoint("CENTER", panel, "CENTER", math.cos(angle)*132, math.sin(angle)*132)
     b.icon = b:CreateTexture(nil,"ARTWORK")
@@ -44,7 +47,20 @@ for i = 1, 8 do
     b.dir = b:CreateFontString(nil,"OVERLAY","GameFontHighlightSmall")
     b.dir:SetPoint("BOTTOM",b,"TOP",0,3)
     b.dir:SetText(directions[i])
-    b:SetScript("OnClick",function() SW.Select(index) end)
+    -- HookScript runs after the template handles the secure macro click.
+    -- SetScript would replace the template handler and break protected execution.
+    b:HookScript("OnClick",function(self,mouseButton)
+        if mouseButton ~= "LeftButton" or not frame:IsShown() then return end
+        local item = SW.menus[SW.page].items[index]
+        if item and item[4] == "macro" then
+            if self:GetAttribute("type") ~= "macro" then
+                print("SleightWheel: Macro not found: " .. tostring(item[2]))
+            end
+            SW.Close()
+        else
+            SW.Select(index)
+        end
+    end)
     buttons[i] = b
 end
 function SW.ApplyAppearance()
@@ -69,6 +85,12 @@ function SW.Refresh()
     hint:SetText(SW.page .. "/" .. #SW.menus .. "  |  Scroll to switch")
     for i,b in ipairs(buttons) do
         local item = SW.menus[SW.page].items[i]
+        if not InCombatLockdown() then
+            local macro = item[4] == "macro" and item[2]
+            local exists = macro and (tonumber(GetMacroIndexByName(macro)) or 0) > 0
+            b:SetAttribute("type", exists and "macro" or nil)
+            b:SetAttribute("macro", exists and macro or nil)
+        end
         b.icon:SetTexture(SW.IconTexture(SW.ItemIcon(item)))
         b.label:SetText(SW.ItemLabel(item)..(item[4]=="wheel" and " >" or ""))
     end

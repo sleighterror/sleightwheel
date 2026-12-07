@@ -8,7 +8,7 @@ SW.defaultMenus = {
         {"World Map", "TOGGLEWORLDMAP", "INV_Misc_Map_01"},
         {"Social", "TOGGLESOCIAL", "INV_Misc_GroupNeedMore"},
         {"Bags", "OPENALLBAGS", "INV_Misc_Bag_08"},
-        {"Professions", "PROFESSIONS", "INV_Misc_Hammer_01"},
+        {"Professions", "PROFESSIONS", "Trade_BlackSmithing"},
     }},
     { name = "Utilities", items = {
         {"Guild", "GUILD", "INV_Misc_TabardPVP_01"},
@@ -17,16 +17,16 @@ SW.defaultMenus = {
         {"Group Finder", "TOGGLELFGPARENT", "INV_Misc_GroupLooking"},
         {"Sheathe", "TOGGLESHEATH", "INV_Sword_04"},
         {"Game Menu", "TOGGLEGAMEMENU", "INV_Misc_Gear_01"},
-        {"SleightWheel Settings", "SW_SETTINGS", "INV_Misc_Gear_01", "addon"},
+        {"SleightWheel Settings", "SW_SETTINGS", SW.brandIcon, "addon"},
         {"Empty", false, "INV_Misc_QuestionMark"},
     }},
     { name = "Emotes", items = {
-        {"Sigh", "SIGH", "Spell_Shadow_Sleep", "emote"},
+        {"Sigh", "SIGH", 237552, "emote"},
         {"Laugh", "LAUGH", "INV_Misc_Book_09", "emote"},
         {"Cheer", "CHEER", "Ability_Warrior_BattleShout", "emote"},
         {"Wave", "WAVE", "INV_Gauntlets_05", "emote"},
         {"Bow", "BOW", "INV_Misc_Cape_11", "emote"},
-        {"Cry", "CRY", "INV_Misc_Note_01", "emote"},
+        {"Cry", "CRY", 1022945, "emote"},
         {"Dance", "DANCE", "Ability_Rogue_Sprint", "emote"},
         {"Shrug", "SHRUG", "INV_Misc_QuestionMark", "emote"},
     }},
@@ -76,7 +76,7 @@ end
 function SW.RebuildWheelCatalog(exclude)
     for i=#SW.catalog,1,-1 do if SW.catalog[i][4]=="wheel" then table.remove(SW.catalog,i) end end
     for _,m in ipairs(SW.menus) do
-        if m.id~=exclude then SW.catalog[#SW.catalog+1]={m.name,m.id,"INV_Misc_Compass_01","wheel"} end
+        if m.id~=exclude then SW.catalog[#SW.catalog+1]={m.name,m.id,SW.brandIcon,"wheel"} end
     end
 end
 function SW.ResetMenus()
@@ -92,6 +92,21 @@ function SW.LoadMenus()
             local item=m.items[i]
             if type(item) ~= "table" or SW.IsRetiredAction(item[4],item[2]) or type(item[1]) ~= "string" or (type(item[3]) ~= "string" and type(item[3]) ~= "number") or (item[4] and item[4] ~= "binding" and item[4] ~= "emote" and item[4] ~= "macro" and item[4] ~= "addon" and item[4] ~= "wheel") then
                 m.items[i]=copy(SW.catalog[1])
+            end
+        end
+    end
+    -- Update only obsolete stock icons; retain users' custom icon choices.
+    for _,m in ipairs(saved) do
+        for _,item in ipairs(m.items) do
+            if item[2]=="PROFESSIONS" and item[3]=="INV_Misc_Hammer_01" and not item.iconOverride then
+                item[3]="Trade_BlackSmithing"
+            elseif item[2]=="SIGH" and not item.iconOverride
+                and (item[3]=="Spell_Shadow_Sleep" or item[3]=="INV_Misc_Note_01") then
+                item[3]=237552
+            elseif item[2]=="CRY" and item[3]=="INV_Misc_Note_01" and not item.iconOverride then
+                item[3]=1022945
+            elseif item[2]=="SW_SETTINGS" and item[3]=="INV_Misc_Gear_01" and not item.iconOverride then
+                item[3]=SW.brandIcon
             end
         end
     end
