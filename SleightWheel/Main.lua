@@ -37,6 +37,7 @@ events:SetScript("OnEvent", function(self,event,name)
         SleightWheelDB = SleightWheelDB or {}
         for k,v in pairs(SW.defaults) do if SleightWheelDB[k] == nil then SleightWheelDB[k] = v end end
         SW.config = SleightWheelDB
+        SW.SanitizeConfig(SW.config)
         SW.LoadMenus()
         SW.RegisterSettings(); SW.RefreshMinimap()
     end
