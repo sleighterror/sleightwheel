@@ -13,7 +13,7 @@ Double-tap Left Alt, press an arrow (overlap two for diagonals), then release al
 Customize activation, direction keys, appearance, macros and nested wheels in management. Existing WoW macros are referenced by name, not copied. Macro actions require directional input. No global action-bar settings are changed.
 
 ## Compatibility and limitations
-- Windows and Bazzite tested on earlier release candidates; 0.9.10 awaits in-game regression testing.
+- Earlier builds tested on Windows and Bazzite; 0.9.11 requires in-game regression testing before merge.
 - Combat use is intentionally disabled.
 - Nameplate toggles and autorun are not supported.
 - A reported group aura Lua error remains under investigation; attribution is unconfirmed.
