@@ -1,5 +1,5 @@
 local _, SW = ...
-SW.version = "0.9.10"
+SW.version = "0.9.11"
 BINDING_HEADER_SLEIGHTWHEEL = "SleightWheel"
 BINDING_NAME_SLEIGHTWHEEL_TOGGLE = "Toggle Radial Menu"
 
