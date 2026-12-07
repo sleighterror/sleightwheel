@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.9.14
+- Set Sigh icon to texture ID 237552 and Cry icon to texture ID 1022945.
+- Migrate the old default emote icons while preserving user-selected overrides.
+- Increase Settings window height and space out the editor footer and Import / Export button.
+- Pending WoW Forever regression testing before release.
+
 ## 0.9.13
 - Raise Delete Wheel and Restore Defaults confirmations above the management window; restore shared popup layering after dismissal.
 - Replace missing Sigh emote icon and migrate the obsolete default without changing customized icons.
