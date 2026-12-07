@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.9.12
+- Add custom addon/minimap/wheel-link and settings icons (asset file required).
+- Replace missing stock Professions icon and migrate legacy default icons without overriding custom choices.
+- Format minimap help with separate lines for left/right click and drag.
+- Add release logo and screenshots under assets.
+- Pending in-game verification and asset upload before merge.
+
 ## 0.9.11
 - Enable direct left-click execution of existing player macros via secure wheel buttons (outside combat).
 - Harden configuration loading, import directional keys, nested links, and missing-macro checks.
