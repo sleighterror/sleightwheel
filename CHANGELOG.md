@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.9.13
+- Raise Delete Wheel and Restore Defaults confirmations above the management window; restore shared popup layering after dismissal.
+- Replace missing Sigh emote icon and migrate the obsolete default without changing customized icons.
+- Pending in-game verification before merge.
+
 ## 0.9.12
 - Add custom addon/minimap/wheel-link and settings icons (asset file required).
 - Replace missing stock Professions icon and migrate legacy default icons without overriding custom choices.
