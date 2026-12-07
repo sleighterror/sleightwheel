@@ -23,8 +23,25 @@ local counter=label("",110,-57)
 button("Previous",20,-48,85,change(function() wheel=(wheel-2)%#SW.menus+1 end))
 button("Next",230,-48,85,change(function() wheel=wheel%#SW.menus+1 end))
 button("New wheel",330,-48,120,change(function() local m={name="New wheel",id=SW.NewWheelID(),items={}}; for i=1,8 do m.items[i]=SW.Copy(SW.catalog[1]) end; table.insert(SW.menus,m); wheel=#SW.menus end))
+-- Blizzard StaticPopup frames normally sit below our FULLSCREEN_DIALOG manager.
+-- Raise only this confirmation, then restore the shared popup frame on hide.
+local function showConfirmation(which, data)
+    local popup=StaticPopup_Show(which,nil,nil,data)
+    if not popup then return end
+    if not popup.SleightWheelRestoreLayer then
+        popup.SleightWheelRestoreLayer=true
+        popup:HookScript("OnHide",function(self)
+            if self.SleightWheelOriginalLayer then
+                self:SetFrameStrata(self.SleightWheelOriginalLayer)
+                self.SleightWheelOriginalLayer=nil
+            end
+        end)
+    end
+    if not popup.SleightWheelOriginalLayer then popup.SleightWheelOriginalLayer=popup:GetFrameStrata() end
+    popup:SetFrameStrata("TOOLTIP")
+end
 StaticPopupDialogs.SLEIGHTWHEEL_DELETE={text="Delete this wheel?",button1="Delete",button2="Cancel",timeout=0,whileDead=true,hideOnEscape=true,OnAccept=function(_,data) if not InCombatLockdown() and #SW.menus>1 then table.remove(SW.menus,data); wheel=math.min(wheel,#SW.menus); SW.page=1; refresh() end end}
-button("Delete",460,-48,135,function() if #SW.menus>1 then StaticPopup_Show("SLEIGHTWHEEL_DELETE",nil,nil,wheel) else print("SleightWheel: Keep at least one wheel.") end end)
+button("Delete",460,-48,135,function() if #SW.menus>1 then showConfirmation("SLEIGHTWHEEL_DELETE",wheel) else print("SleightWheel: Keep at least one wheel.") end end)
 label("Wheel name",20,-90); local name=edit(110,-84,260)
 button("Rename",380,-84,100,change(function() local t=name:GetText():match("^%s*(.-)%s*$"); if t~="" then SW.menus[wheel].name=t end end))
 button("Move earlier",20,-120,140,change(function() if wheel>1 then SW.menus[wheel],SW.menus[wheel-1]=SW.menus[wheel-1],SW.menus[wheel]; wheel=wheel-1 end end))
@@ -60,7 +77,7 @@ local inherit=button("Use macro icon",20,-450,220,change(function() if current()
 button("Apply label / icon",330,-395,255,change(function() local t=custom:GetText(); local v=icon:GetText(); if t~="" and t~=SW.ItemLabel(current()) then current()[1]=t; current().labelOverride=true end; if v~="" and v~=tostring(SW.ItemIcon(current())) then current()[3]=tonumber(v) or v; current().iconOverride=true end end))
 button("Clear segment",330,-430,255,change(function() SW.menus[wheel].items[slot]=SW.Copy(SW.catalog[1]) end))
 StaticPopupDialogs.SLEIGHTWHEEL_RESET={text="Replace all custom wheels with defaults?",button1="Reset",button2="Cancel",timeout=0,whileDead=true,hideOnEscape=true,OnAccept=function() if not InCombatLockdown() then SW.ResetMenus(); wheel=1; slot=1; refresh() end end}
-button("Restore default wheels",20,-485,220,function() StaticPopup_Show("SLEIGHTWHEEL_RESET") end)
+button("Restore default wheels",20,-485,220,function() showConfirmation("SLEIGHTWHEEL_RESET") end)
 button("Done",470,-485,115,function() SW.CloseManagement() end)
 label("Changes save automatically.",20,-518)
 refresh=function()
