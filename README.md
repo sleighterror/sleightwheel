@@ -24,7 +24,7 @@ Do not publish tags before the relevant GitHub Actions checks and in-game tests 
 The first automatic CurseForge archive must be checked for its root folder and game version.
 
 ## Compatibility and limitations
-- Earlier builds tested on Windows and Bazzite; 0.9.14 requires in-game regression testing before merge.
+- Earlier builds tested on Windows and Bazzite; 1.0.0 is the first release candidate; earlier 0.9.14 functionality passed user in-game testing. Validate the packaged 1.0.0 build before public release.
 - Combat use is intentionally disabled.
 - Nameplate toggles and autorun are not supported.
 - A reported group aura Lua error remains under investigation; attribution is unconfirmed.
