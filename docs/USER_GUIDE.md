@@ -7,7 +7,7 @@ Default activation is double-tap Left Alt. Press one direction or overlap two ad
 Open `/swheel settings`, then Wheels. Select a wheel and segment, and use the action browser to assign built-in actions, emotes, existing macros or links to other wheels. Customize labels and icons; macro icons can inherit the original macro icon. Nested navigation returns to the root wheel when closed. Restore defaults replaces wheel layouts.
 
 ## Macros
-Create a macro using WoW's `/macro` interface, then assign it in the action browser. Select using directional keys rather than clicking the segment. Macro names must exist on the receiving character/account. SleightWheel does not create or import macro bodies.
+Create a macro using WoW's `/macro` interface, then assign it in the action browser. Select with directional keys or left-click the macro segment. Both paths use Blizzard secure macro buttons. Macro names must exist on the receiving character/account. SleightWheel does not create or import macro bodies.
 
 ## Appearance
 Use Appearance to adjust scale, opacity, radius, icons, colors, labels and placement. The preview does not execute actions.
