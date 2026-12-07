@@ -1,5 +1,5 @@
 local _, SW = ...
-SW.version = "0.9.13"
+SW.version = "0.9.14"
 SW.brandIcon = "Interface\\AddOns\\SleightWheel\\Media\\SleightWheelIcon"
 BINDING_HEADER_SLEIGHTWHEEL = "SleightWheel"
 BINDING_NAME_SLEIGHTWHEEL_TOGGLE = "Toggle Radial Menu"
