@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.0
+- First public release candidate for WoW Forever.
+- Eight-direction and nested radial wheels with configurable keyboard and mouse controls.
+- Secure execution of existing macros outside combat, wheel editor, import/export, visual settings and custom artwork.
+- Fix icon defaults, confirmation layering and editor layout.
+- Combat activation remains disabled by design.
+
 ## 0.9.14
 - Set Sigh icon to texture ID 237552 and Cry icon to texture ID 1022945.
 - Migrate the old default emote icons while preserving user-selected overrides.
