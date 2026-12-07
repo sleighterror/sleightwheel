@@ -12,8 +12,11 @@ Double-tap Left Alt, press an arrow (overlap two for diagonals), then release al
 
 Customize activation, direction keys, appearance, macros and nested wheels in management. Existing WoW macros are referenced by name, not copied. Macro actions support directional input and secure left mouse clicks. No global action-bar settings are changed.
 
+## Artwork
+Branding and screenshots are kept in `assets/`. The in-game icon is `SleightWheel/Media/SleightWheelIcon.tga`; include it in addon ZIPs.
+
 ## Compatibility and limitations
-- Earlier builds tested on Windows and Bazzite; 0.9.11 requires in-game regression testing before merge.
+- Earlier builds tested on Windows and Bazzite; 0.9.12 requires in-game regression testing before merge.
 - Combat use is intentionally disabled.
 - Nameplate toggles and autorun are not supported.
 - A reported group aura Lua error remains under investigation; attribution is unconfirmed.
