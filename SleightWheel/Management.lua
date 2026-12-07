@@ -1,7 +1,7 @@
 local _,SW=...
 local root=CreateFrame("Frame","SleightWheelManagement",UIParent,"BackdropTemplate")
 SW.management=root
-root:SetSize(660,640); root:SetPoint("CENTER"); root:SetFrameStrata("FULLSCREEN_DIALOG"); root:SetClampedToScreen(true)
+root:SetSize(660,720); root:SetPoint("CENTER"); root:SetFrameStrata("FULLSCREEN_DIALOG"); root:SetClampedToScreen(true)
 root:SetBackdrop({bgFile="Interface\\Buttons\\WHITE8X8",edgeFile="Interface\\Tooltips\\UI-Tooltip-Border",edgeSize=16}); root:SetBackdropColor(.035,.035,.05,1)
 root:EnableMouse(true); root:SetMovable(true); root:Hide()
 local function button(parent,text,w,x,y,fn)
