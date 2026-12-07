@@ -1,6 +1,7 @@
 # Changelog
 
 ## 0.9.11
+- Enable direct left-click execution of existing player macros via secure wheel buttons (outside combat).
 - Harden configuration loading, import directional keys, nested links, and missing-macro checks.
 - Align in-game and import key validation; preserve the existing SW1 interchange format.
 - Correct CI Lua syntax failure handling, version tag checks, and upgrade GitHub Actions.
