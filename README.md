@@ -15,6 +15,14 @@ Customize activation, direction keys, appearance, macros and nested wheels in ma
 ## Artwork
 Branding and screenshots are kept in `assets/`. The in-game icon is `SleightWheel/Media/SleightWheelIcon.tga`; include it in addon ZIPs.
 
+## CurseForge packaging
+The repo's `pkgmeta.yaml` configures CurseForge automatic packaging for tagged releases.
+It excludes development-only assets, docs, scripts and CI files; the installable ZIP must
+contain `SleightWheel/SleightWheel.toc` and `SleightWheel/Media/SleightWheelIcon.tga`.
+Configure the CurseForge source with tagged-commit packaging and a GitHub webhook.
+Do not publish tags before the relevant GitHub Actions checks and in-game tests pass.
+The first automatic CurseForge archive must be checked for its root folder and game version.
+
 ## Compatibility and limitations
 - Earlier builds tested on Windows and Bazzite; 0.9.14 requires in-game regression testing before merge.
 - Combat use is intentionally disabled.
