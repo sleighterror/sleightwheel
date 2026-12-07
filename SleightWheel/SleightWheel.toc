@@ -2,7 +2,7 @@
 ## Title: SleightWheel
 ## Notes: Directional radial utility menus
 ## Author: SleightError
-## Version: 0.9.12
+## Version: 0.9.13
 ## SavedVariables: SleightWheelDB
 ## IconTexture: Interface\AddOns\SleightWheel\Media\SleightWheelIcon
 
