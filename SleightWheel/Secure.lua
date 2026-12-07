@@ -1,5 +1,5 @@
 local _, SW = ...
--- Experimental: only pages containing macros use secure directional bindings.
+-- Only pages containing existing player macros use secure directional bindings.
 local header = CreateFrame("Frame", "SleightWheelSecure", UIParent, "SecureHandlerStateTemplate")
 local buttons = {}
 local keys = {"upKey", "rightKey", "downKey", "leftKey"}
@@ -81,7 +81,7 @@ function SW.StartSecure()
     if not hasMacro() then return false end
     for i,item in ipairs(SW.menus[SW.page].items) do
         local name=item[4]=="macro" and item[2]
-        header:SetAttribute("macro"..i,name and GetMacroIndexByName(name)>0 and name or nil)
+        header:SetAttribute("macro"..i,name and (tonumber(GetMacroIndexByName(name)) or 0)>0 and name or nil)
     end
     for i=1,4 do header:SetAttribute("held"..i,false); header:SetAttribute("key"..i,SW.config[keys[i]]) end
     header:SetAttribute("selected",nil); header:SetAttribute("current",nil)
