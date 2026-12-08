@@ -1,6 +1,6 @@
 # SleightWheel combat support: experimental design
 
-Status: research / design only. No gameplay behavior changed on this branch.
+Status: Phase A prototype committed, opt-in test only. Normal SleightWheel wheel behavior is unchanged.
 Base: released 1.0.0. Intended milestone: 1.1.x, after WoW Forever client tests.
 
 ## Goal
@@ -24,6 +24,17 @@ Keep the current 8-direction keyboard/Tartarus and mouse experience, including n
 8. Keep import/export and wheel configuration locked out in combat.
 9. Guard release behavior when combat begins with the wheel already open; verify closing, escape/cancel, entering/leaving combat, and /reload.
 10. Preserve 1.0.0 behavior outside combat and existing SavedVariables.
+
+## Phase A hands-on test (experimental branch ONLY)
+1. In the WoW Forever client, create a harmless player macro named `SWCombatTest` containing `/say SleightWheel combat test`.
+2. Install the **entire addon folder built from `feature/combat-support`** in a separate test installation or back up the current version first. Do not publish this build on CurseForge.
+3. While out of combat, type `/swcombat arm SWCombatTest`. A small TEST button appears to the right of center.
+4. Left-click TEST outside combat and confirm the macro fires.
+5. Enter combat with an ordinary enemy and **physically left-click** TEST. Observe whether the macro fires, any taint errors, and whether the rest of the interface remains responsive.
+6. After combat, type `/swcombat hide`; ensure the button disappears. `/swcombat status` displays armed/visible state.
+7. Repeat with an existing, legitimate combat macro only if the harmless smoke test works. Never assume casting works based solely on a `/say` test.
+
+The prototype intentionally does not add keyboard activation, nested menus, or any combat setting to the existing wheel. It never writes secure macro attributes or changes visibility from its own code during combat. Existing public version stays 1.0.0; this experimental branch is not a release.
 
 ## Prototype stages
 - **A — secure smoke test:** a standalone preconfigured, user-clicked macro button works in and out of combat; no movement, visibility or settings changes at runtime.
