@@ -1,6 +1,6 @@
 # SleightWheel combat support: experimental design
 
-Status: Phase A prototype committed, opt-in test only. Normal SleightWheel wheel behavior is unchanged.
+Status: Phase A passed user in-game tests; Phase B key-activation prototype committed for testing. Normal SleightWheel wheel behavior is unchanged.
 Base: released 1.0.0. Intended milestone: 1.1.x, after WoW Forever client tests.
 
 ## Goal
@@ -35,6 +35,16 @@ Keep the current 8-direction keyboard/Tartarus and mouse experience, including n
 7. Repeat with an existing, legitimate combat macro only if the harmless smoke test works. Never assume casting works based solely on a `/say` test.
 
 The prototype intentionally does not add keyboard activation, nested menus, or any combat setting to the existing wheel. It never writes secure macro attributes or changes visibility from its own code during combat. Existing public version stays 1.0.0; this experimental branch is not a release.
+
+## Phase B secure key-toggle test
+1. Install the latest `feature/combat-support` branch and `/reload`. The new test panel is initially hidden.
+2. **Outside combat**, enter `/swactivate bind` (temporary `Ctrl+F10` override).
+3. Press `Ctrl+F10` twice outside combat: the separate **SleightWheel COMBAT TEST** panel should open and close.
+4. Enter combat while the binding is armed. Press `Ctrl+F10` to open and close the panel and check for blocked-action errors.
+5. Check `/swactivate status`; once out of combat, use `/swactivate unbind`.
+6. Confirm normal 1.0 radial menu still operates outside combat and cannot open during combat.
+
+This is a **separate static panel**, not the actual wheel. It contains no interactive gameplay actions. The activation binding is not persisted or installed on normal 1.0 releases. The secure handler owns visibility changes; ordinary addon Lua does not show/hide the protected panel in combat. The binding is installed and removed only outside combat. If the key conflicts with a game binding, unbind after the test.
 
 ## Prototype stages
 - **A — secure smoke test:** a standalone preconfigured, user-clicked macro button works in and out of combat; no movement, visibility or settings changes at runtime.
