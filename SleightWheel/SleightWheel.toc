@@ -22,3 +22,4 @@ Transfer.lua
 Management.lua
 Main.lua
 CombatPrototype.lua
+CombatActivationPrototype.lua
