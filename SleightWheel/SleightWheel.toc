@@ -21,3 +21,4 @@ Secure.lua
 Transfer.lua
 Management.lua
 Main.lua
+CombatPrototype.lua
