@@ -1,6 +1,6 @@
 # SleightWheel combat support: experimental design
 
-Status: Phases A, B, C and D passed in-game (Dec 11, 2026). Saved-wheel snapshot prototype ready for testing. Phase D confirmed secure macro execution on directional release both inside and outside combat, automatic wheel closure, and no reported Lua/blocked-action errors. Normal SleightWheel wheel behavior is unchanged.
+Status: Phases A–E passed in-game (Dec 11, 2026). Phase E verified real Sinister Strike damage through a macro assigned on a saved SleightWheel wheel, in combat, with no reported Lua or blocked-action errors. Phase D confirmed secure macro execution on directional release both inside and outside combat, automatic wheel closure, and no reported Lua/blocked-action errors. Normal SleightWheel wheel behavior is unchanged.
 Base: released 1.0.0. Intended milestone: 1.1.x, after WoW Forever client tests.
 
 ## Goal
@@ -103,6 +103,23 @@ The independent `Ctrl+F10` combat wheel can use the **existing named player macr
 Known limits: snapshot updates are forbidden in combat; your latest out-of-combat snapshot persists through a fight. Existing nested wheels, non-macro entries, combat activation via double-tap Alt, configurable directional keys, and the production wheel UI are not yet integrated. Manual `/swactivate macro N NAME` test overrides clear the selected saved wheel; select it again with `/swactivate wheel NAME`.
 
 **Do not publish:** this is a manually armed experiment, not a release candidate.
+
+## Phase E results (user test, Dec 11, 2026)
+- PASS — existing Combat wheel and SWStrike macro recognized.
+- PASS — saved-wheel macro executes outside combat.
+- PASS — Sinister Strike successfully deals damage during combat.
+- PASS — experimental wheel closes after selection.
+- PASS — no Lua or blocked-action errors observed.
+
+This validates the **saved-wheel → secure snapshot → directional hardware input → combat spell execution** path on the WoW Forever client. It does not yet validate the normal SleightWheel radial UI, double-tap/hold activation, nested combat navigation, multi-action wheel behavior, other key configurations, or broad taint regressions.
+
+## Next development milestone: unify the interface
+- Reuse the current rendered wheel's appearance, iconography, highlights, names and labels, with a secure combat controller owning restricted visibility and action execution.
+- Establish a predictable combat wheel selection rule (prefer explicit selected wheel, rather than unexpectedly converting an interface wheel).
+- Keep combat snapshots constructed and refreshed out of combat only. Ensure editing, import and macro changes invalidate snapshots safely.
+- Preserve normal noncombat use of UI actions and nested wheels, and prohibit protected changes from insecure callbacks in combat.
+- Test activation key UX and cancellation independently before any release candidate.
+- Do not publish or merge until regression tests pass.
 
 ## Prototype stages
 - **A — secure smoke test:** a standalone preconfigured, user-clicked macro button works in and out of combat; no movement, visibility or settings changes at runtime.
