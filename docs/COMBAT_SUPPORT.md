@@ -1,6 +1,6 @@
 # SleightWheel combat support: experimental design
 
-Status: Phases A–E passed in-game (Dec 11, 2026). Phase F visually opened but Alt activation was suppressed while armed and spell casting was not confirmed. Fixes committed for retesting; no Phase F pass claimed. Phase D confirmed secure macro execution on directional release both inside and outside combat, automatic wheel closure, and no reported Lua/blocked-action errors. Normal SleightWheel wheel behavior is unchanged.
+Status: Phases A–E passed in-game (Dec 11, 2026). Phase F demonstrated real-wheel Sinister Strike by both arrow and mouse, but mouse did not close wheel; the user requests one normal wheel without setup commands. Experimental auto-integration changes awaiting testing. Phase D confirmed secure macro execution on directional release both inside and outside combat, automatic wheel closure, and no reported Lua/blocked-action errors. Normal SleightWheel wheel behavior is unchanged.
 Base: released 1.0.0. Intended milestone: 1.1.x, after WoW Forever client tests.
 
 ## Goal
@@ -145,6 +145,20 @@ Code changes:
 Retest: pull latest branch, install, `/reload`; out of combat, open normal wheel and select `Combat`, close it, `/swactivate live`, `/swactivate bind`. Verify both double-tap Alt **out of combat** and Ctrl+F10 (inside/outside combat) can open the wheel. Then try Sinister Strike with directional release during combat. Observe whether highlight and action occur. `/swactivate status` should still list `N: SWStrike`. After combat, `/swactivate unbind`, `/swactivate test`.
 
 If casting still fails, compare with `/swactivate unbind` → `/swactivate test` → `/swactivate wheel Combat` → `/swactivate bind` to validate that the isolated Phase E macro path still succeeds. Capture any Lua error or blocked-action message. This A/B test determines whether the remaining issue is specifically attached to the existing visual frame.
+
+## Phase G: one wheel, automatic experimental arming (awaiting in-game testing)
+After addon load, experimental `feature/combat-support` now automatically binds a secure combat toggle to `Ctrl+F10`. It uses the same currently active SleightWheel UI and takes snapshots of the current wheel's macro slots. **No `/swactivate live` or `/swactivate bind` commands should be necessary** after `/reload`.
+
+- Out of combat: normal double-tap Alt should open the regular wheel. Its current page can be changed by scrolling; this updates the preconfigured secure macro snapshot. All UI and emote actions remain ordinarily accessible outside combat. The selected current page, not a separate Combat wheel, determines the combat macro slots.
+- In combat: `Ctrl+F10` should open exactly that wheel. The configured directional keys work through the secure handler; only named player macros can execute. Direction keys are captured while the wheel is **open**, not globally. A mouse click on a macro slot uses the button's existing secure action and a newly attached secure post-click close handler.
+- Close/cancel: `Ctrl+F10` toggles the wheel securely, and successful macro selection by mouse or direction should close the wheel; right-click and UI navigation remain restricted during combat.
+- Double-tap Alt **in combat** remains unsupported because the current event-driven activation cannot perform protected Show in combat. Future work requires a hardware-secure keybinding or alternate activation UX; an insecure modifier event must never trigger restricted actions.
+- Existing wheel navigation to linked wheels during combat is **not enabled**; the selected wheel is frozen through the fight. Editing and importing remain forbidden during combat.
+- Debug escape hatch: out of combat, `/swactivate unbind` disables the experimental secure controller; `/reload` reenables it for this branch.
+
+**Test:** After pulling/reinstalling the branch, `/reload` then `/swactivate status`. It should report `[existing visual]`, bound, and macro slots from the currently selected wheel. Test double-tap Alt with no slash setup, scroll to Combat wheel, and verify the status snapshot follows the page. Outside combat and during combat try Ctrl+F10 and both directional/mouse Sinister Strike selection, noting whether the wheel closes and arrow controls work again afterward. Finally verify normal non-macro actions outside combat. Please report any blocked actions immediately.
+
+**Not release-ready:** These auto-enable, arrow-capture, and secure mouse-close changes are unvalidated. They are confined to the combat branch. Do not upload them to CurseForge or merge to main.
 
 ## Prototype stages
 - **A — secure smoke test:** a standalone preconfigured, user-clicked macro button works in and out of combat; no movement, visibility or settings changes at runtime.
