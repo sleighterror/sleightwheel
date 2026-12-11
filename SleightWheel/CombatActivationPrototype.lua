@@ -52,6 +52,7 @@ toggle:SetAttribute("_onclick", [[
     if button ~= "LeftButton" then return end
     local p = self:GetFrameRef("panel")
     local c = self:GetFrameRef("control")
+    c:SetAttribute("activationCount", (c:GetAttribute("activationCount") or 0) + 1)
     if p:IsShown() then
         p:Hide()
         c:SetAttribute("armed", false)
@@ -139,8 +140,10 @@ control:SetFrameRef("panel", panel)
 for _, button in ipairs(SW.combatVisualButtons or {}) do
     -- Post-click only: never hide the parent before the secure macro fires.
     SecureHandlerWrapScript(button, "OnClick", control, "", [[
-        if button == "LeftButton" and control:GetAttribute("armed") and control:GetAttribute("live")
-            and control:GetAttribute("macro"..self:GetAttribute("combatSlot")) then
+        if button == "LeftButton" and control:GetAttribute("live")
+            and control:GetFrameRef("panel"):IsShown()
+            and self:GetAttribute("type") == "macro" then
+            control:SetAttribute("mouseCloseCount", (control:GetAttribute("mouseCloseCount") or 0) + 1)
             control:SetAttribute("armed", false)
             control:SetAttribute("highlight", 0)
             control:ClearBindings()
@@ -199,6 +202,7 @@ function SW.CombatLiveToggle()
         for i=1,4 do control:SetAttribute("held"..i, false) end
         control:SetAttribute("selected", nil)
         control:SetAttribute("armed", true)
+        -- Refresh has been performed by startup and by normal wheel navigation.
         bindDirectionKeys()
         SW.frame:Show()
     end
@@ -271,6 +275,10 @@ end)
 local function autoEnable()
     if InCombatLockdown() or live or bound then return end
     if not SW.menus or not SW.menus[SW.page] then return end
+    -- The normal wheel starts hidden without a refreshed visual snapshot.
+    -- Avoid showing the standalone prototype at all in unified mode.
+    panel:Hide()
+    SW.Refresh()
     wheelID = SW.menus[SW.page].id
     control:SetFrameRef("panel", SW.frame)
     toggle:SetFrameRef("panel", SW.frame)
@@ -300,6 +308,9 @@ SlashCmdList.SLEIGHTWHEELACTIVATE = function(message)
         print("SleightWheel input prototype:", bound and "Ctrl+F10 + arrows bound" or "unbound",
             (live and SW.frame:IsShown() or panel:IsShown()) and "wheel open" or "wheel closed")
         print("Combat wheel: "..(wheelName or "(none selected)")..(live and " [existing visual]" or " [test visual]"))
+        print("Secure activations:", control:GetAttribute("activationCount") or 0,
+            "Secure mouse closes:", control:GetAttribute("mouseCloseCount") or 0,
+            "Armed:", tostring(control:GetAttribute("armed")))
         for i=1,8 do if macroNames[i] then print(labels[i]..": "..macroNames[i]) end end
         return
     end
