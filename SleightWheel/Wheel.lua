@@ -69,8 +69,11 @@ for i = 1, 8 do
             SW.Select(index)
         end
     end)
+    b:SetAttribute("combatSlot", index)
     buttons[i] = b
 end
+-- Secure combat controller will attach its mouse hooks after this file loads.
+SW.combatVisualButtons = buttons
 function SW.ApplyAppearance()
     local c=SW.config
     panel:SetScale(c.wheelScale)
