@@ -1,6 +1,6 @@
 # SleightWheel combat support: experimental design
 
-Status: Phases A–E passed in-game (Dec 11, 2026). Phase F demonstrated real-wheel Sinister Strike by both arrow and mouse, but mouse did not close wheel; the user requests one normal wheel without setup commands. Experimental auto-integration changes awaiting testing. Phase D confirmed secure macro execution on directional release both inside and outside combat, automatic wheel closure, and no reported Lua/blocked-action errors. Normal SleightWheel wheel behavior is unchanged.
+Status: Phases A–E passed in-game (Dec 11, 2026). Unified wheel is experimental. December 11 test found nil method `control:SetBindingClick` in ordinary Lua on Alt activation. Corrected binding operations to run inside restricted Execute snippets; pending retest. Phase D confirmed secure macro execution on directional release both inside and outside combat, automatic wheel closure, and no reported Lua/blocked-action errors. Normal SleightWheel wheel behavior is unchanged.
 Base: released 1.0.0. Intended milestone: 1.1.x, after WoW Forever client tests.
 
 ## Goal
@@ -171,3 +171,10 @@ After addon load, experimental `feature/combat-support` now automatically binds 
 Client-specific behavior matters. Test on the user's WoW Forever client (interface 16001); Retail/Classic examples are design references, not compatibility guarantees.
 
 **Release gate:** experimental branch must never ship automatically. Merge only after explicit approval, real in-game combat tests, and successful CI.
+
+## Unified-wheel crash fix — December 11, 2026
+- Observed Lua error at `CombatActivationPrototype.lua:186`: attempt to call nil value from `control:SetBindingClick()` on normal Alt activation.
+- Root cause: secure-handler `SetBindingClick` and `ClearBindings` are methods for the *restricted execution environment*, not callable directly as ordinary Lua methods on the frame.
+- Fix: outside combat, use `control:Execute([[ self:SetBindingClick(...) ]])` and `control:Execute([[ self:ClearBindings() ]])`; preserve existing secure snippets for combat.
+- Retest after pulling updated branch: install and `/reload` with no `/swactivate` commands. Check double-tap Alt outside combat, wheel close, arrow selection, Ctrl+F10 during combat and mouse click during combat, and any Lua errors.
+- Do not claim the unified controller works until this regression test passes.
