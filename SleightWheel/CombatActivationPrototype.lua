@@ -150,7 +150,23 @@ local macroNames = {}
 local wheelID = nil
 local wheelName = nil
 local bound = false
+local updateSnapshot
 function SW.CombatLiveActive() return live and bound end
+function SW.CombatLiveStop()
+    if not (live and bound) or InCombatLockdown() then return end
+    control:SetAttribute("armed", false)
+    control:ClearBindings()
+end
+function SW.CombatLiveSync()
+    if not (live and bound) or InCombatLockdown() then return end
+    -- The currently visible wheel is the combat wheel, not a separately
+    -- selected page. Refresh the snapshot whenever normal navigation changes.
+    local selected = SW.menus and SW.menus[SW.page]
+    if selected then
+        wheelID = selected.id
+        updateSnapshot()
+    end
+end
 -- Native modifier activation may control the experimental live wheel OUTSIDE
 -- combat. It cannot initiate a protected click or secure Show during combat.
 function SW.CombatLiveToggle()
@@ -180,7 +196,7 @@ local function findSelectedWheel()
     end
 end
 
-local function updateSnapshot()
+updateSnapshot = function()
     if InCombatLockdown() then return false end
     local wheel = findSelectedWheel()
     if not wheel then
@@ -235,6 +251,28 @@ events:RegisterEvent("PLAYER_REGEN_ENABLED")
 events:RegisterEvent("UPDATE_MACROS")
 events:SetScript("OnEvent", function()
     if wheelID and not InCombatLockdown() then updateSnapshot() end
+end)
+local function autoEnable()
+    if InCombatLockdown() or live or bound then return end
+    if not SW.menus or not SW.menus[SW.page] then return end
+    wheelID = SW.menus[SW.page].id
+    control:SetFrameRef("panel", SW.frame)
+    toggle:SetFrameRef("panel", SW.frame)
+    live = true
+    control:SetAttribute("live", true)
+    for i,key in ipairs({"upKey","rightKey","downKey","leftKey"}) do
+        control:SetAttribute("key"..i, SW.config[key])
+    end
+    if not updateSnapshot() then live=false; control:SetAttribute("live", false); return end
+    SetOverrideBindingClick(control, false, "CTRL-F10",
+        "SleightWheelCombatToggleButton", "LeftButton")
+    bound = true
+    print("SleightWheel combat experiment: existing wheel enabled. Normal Alt out of combat; Ctrl+F10 in combat.")
+end
+local init = CreateFrame("Frame")
+init:RegisterEvent("PLAYER_LOGIN")
+init:SetScript("OnEvent", function()
+    autoEnable()
 end)
 local directionKeys = {"UP", "RIGHT", "DOWN", "LEFT"}
 SLASH_SLEIGHTWHEELACTIVATE1 = "/swactivate"
