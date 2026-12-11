@@ -78,7 +78,7 @@ local function modifierChanged(key,state)
     observedKey, observedDown = key, state
     local now = GetTime()
     if state == 1 then
-        if (SW.management and SW.management:IsShown()) or GetCurrentKeyBoardFocus() or InCombatLockdown() then SW.ResetActivation() return end
+        if (SW.management and SW.management:IsShown()) or GetCurrentKeyBoardFocus() then SW.ResetActivation() return end
         pressedAt = now
         if SW.config.activationMode == "hold" then
             if not SW.frame:IsShown() then toggleCurrent() end
@@ -95,7 +95,7 @@ local function modifierChanged(key,state)
         if not pressedAt then return end
         local duration = now - pressedAt
         pressedAt = nil
-        if duration > SW.config.maxTapDuration or GetCurrentKeyBoardFocus() or InCombatLockdown() then lastTap = nil return end
+        if duration > SW.config.maxTapDuration or GetCurrentKeyBoardFocus() then lastTap = nil return end
         if SW.config.activationMode == "single" then
             lastTap = nil
             toggleCurrent()
