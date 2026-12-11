@@ -132,6 +132,22 @@ local wheelID = nil
 local wheelName = nil
 local bound = false
 function SW.CombatLiveActive() return live and bound end
+-- Native modifier activation may control the experimental live wheel OUTSIDE
+-- combat. It cannot initiate a protected click or secure Show during combat.
+function SW.CombatLiveToggle()
+    if not (live and bound) or InCombatLockdown() then return false end
+    if SW.frame:IsShown() then
+        control:SetAttribute("armed", false)
+        control:SetAttribute("highlight", 0)
+        SW.frame:Hide()
+    else
+        for i=1,4 do control:SetAttribute("held"..i, false) end
+        control:SetAttribute("selected", nil)
+        control:SetAttribute("armed", true)
+        SW.frame:Show()
+    end
+    return true
+end
 
 local function findSelectedWheel()
     if not wheelID then return end
