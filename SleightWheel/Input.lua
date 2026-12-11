@@ -73,6 +73,9 @@ local function toggleCurrent()
     SleightWheel_Toggle()
 end
 local function modifierChanged(key,state)
+    -- During combat the modifier state is handled by a restricted state driver.
+    -- Do not attempt an insecure protected Show/Hide from this callback.
+    if InCombatLockdown() then SW.ResetActivation(); return end
     if key ~= SW.config.activationKey then return end
     if observedKey == key and observedDown == state then return end
     observedKey, observedDown = key, state
