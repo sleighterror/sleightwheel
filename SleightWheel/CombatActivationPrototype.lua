@@ -1,5 +1,5 @@
 local _, SW = ...
--- EXPERIMENTAL Phase C. This does not operate the production wheel.
+-- EXPERIMENTAL Phase D: preconfigured macro selection in combat; production wheel unchanged.
 -- All handlers, bindings and visible frames are prepared outside combat.
 -- The test wheel only reports selections; it cannot run gameplay actions.
 
@@ -16,7 +16,7 @@ title:SetPoint("CENTER", 0, 40)
 title:SetText("COMBAT WHEEL TEST")
 local info = panel:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
 info:SetPoint("TOP", title, "BOTTOM", 0, -8)
-info:SetText("Ctrl+F10: toggle | Arrow keys: choose")
+info:SetText("Ctrl+F10: toggle | Arrows: release to select")
 local result = panel:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
 result:SetPoint("CENTER", 0, -14)
 result:SetText("No selection yet")
@@ -53,6 +53,7 @@ toggle:SetAttribute("_onclick", [[
     if p:IsShown() then
         p:Hide()
         c:SetAttribute("armed", false)
+        c:SetAttribute("highlight", 0)
     else
         for d=1,4 do c:SetAttribute("held"..d, false) end
         c:SetAttribute("selected", nil)
@@ -64,6 +65,8 @@ toggle:SetAttribute("_onclick", [[
 -- Four cardinal hardware bindings; simultaneous presses map to diagonals.
 -- This intentionally mirrors the selection logic in the existing Secure.lua.
 local pre = [[
+    self:SetAttribute("type", nil)
+    self:SetAttribute("macro", nil)
     if not control:GetAttribute("armed") then return end
     local d = self:GetAttribute("direction")
     if down then
@@ -90,6 +93,13 @@ local pre = [[
         control:SetAttribute("highlight", 0)
         control:SetAttribute("picked", index or 0)
         control:SetAttribute("selected", nil)
+        local macro = index and control:GetAttribute("macro"..index)
+        if macro then
+            self:SetAttribute("type", "macro")
+            self:SetAttribute("macro", macro)
+        end
+        control:SetAttribute("armed", false)
+        control:GetFrameRef("panel"):Hide()
     end
 ]]
 for i = 1, 4 do
@@ -114,22 +124,43 @@ control:SetScript("OnAttributeChanged", function(_, key, value)
     end
 end)
 
+control:SetFrameRef("panel", panel)
+local macroNames = {}
 local bound = false
 local directionKeys = {"UP", "RIGHT", "DOWN", "LEFT"}
 SLASH_SLEIGHTWHEELACTIVATE1 = "/swactivate"
 SlashCmdList.SLEIGHTWHEELACTIVATE = function(message)
-    local cmd = (message or ""):match("^%s*(.-)%s*$"):lower()
+    local input = (message or ""):match("^%s*(.-)%s*$")
+    local verb, rest = input:match("^(%S+)%s*(.-)$")
+    local cmd = (verb or ""):lower()
     if cmd == "status" then
         print("SleightWheel input prototype:", bound and "Ctrl+F10 + arrows bound" or "unbound",
             panel:IsShown() and "panel open" or "panel closed")
+        for i=1,8 do if macroNames[i] then print(labels[i]..": "..macroNames[i]) end end
         return
     end
-    if cmd ~= "bind" and cmd ~= "unbind" then
-        print("SleightWheel input prototype: /swactivate bind | unbind | status")
+    if cmd ~= "bind" and cmd ~= "unbind" and cmd ~= "macro" and cmd ~= "clear" then
+        print("SleightWheel: /swactivate bind | unbind | status | macro N MACRO_NAME | clear N")
         return
     end
     if InCombatLockdown() then
         print("SleightWheel input prototype: bind/unbind only OUT of combat.")
+        return
+    end
+    if cmd == "macro" or cmd == "clear" then
+        local number, name = rest:match("^(%d+)%s*(.-)%s*$")
+        local index = tonumber(number)
+        if not index or index < 1 or index > 8 then
+            print("SleightWheel: specify slot 1-8 (N, NE, E, SE, S, SW, W, NW).")
+            return
+        end
+        if cmd == "macro" and (name == "" or (tonumber(GetMacroIndexByName(name)) or 0) <= 0) then
+            print("SleightWheel: existing player macro not found: "..tostring(name))
+            return
+        end
+        macroNames[index] = cmd == "macro" and name or nil
+        control:SetAttribute("macro"..index, macroNames[index])
+        print("SleightWheel: "..labels[index].." = "..(macroNames[index] or "(empty)"))
         return
     end
     if cmd == "bind" then
@@ -140,7 +171,7 @@ SlashCmdList.SLEIGHTWHEELACTIVATE = function(message)
             SetOverrideBindingClick(control, false, key, "SleightWheelCombatDirectionTest"..i, "LeftButton")
         end
         bound = true
-        print("SleightWheel input prototype armed. Ctrl+F10 toggles; arrow keys select.")
+        print("SleightWheel armed. Ctrl+F10 toggles; arrow release executes configured macro.")
     else
         ClearOverrideBindings(control)
         bound = false
