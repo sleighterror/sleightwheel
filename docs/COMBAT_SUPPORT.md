@@ -1,6 +1,6 @@
 # SleightWheel combat support: experimental design
 
-Status: Phase A passed user in-game tests; Phase B key-activation prototype committed for testing. Normal SleightWheel wheel behavior is unchanged.
+Status: Phases A and B passed in-game; Phase C eight-direction secure input prototype committed for testing. Normal SleightWheel wheel behavior is unchanged.
 Base: released 1.0.0. Intended milestone: 1.1.x, after WoW Forever client tests.
 
 ## Goal
@@ -45,6 +45,18 @@ The prototype intentionally does not add keyboard activation, nested menus, or a
 6. Confirm normal 1.0 radial menu still operates outside combat and cannot open during combat.
 
 This is a **separate static panel**, not the actual wheel. It contains no interactive gameplay actions. The activation binding is not persisted or installed on normal 1.0 releases. The secure handler owns visibility changes; ordinary addon Lua does not show/hide the protected panel in combat. The binding is installed and removed only outside combat. If the key conflicts with a game binding, unbind after the test.
+
+## Phase C directional input test
+The separate static panel now shows eight directions and selected direction labels. No player macros are connected to the directional test yet.
+
+1. Pull `feature/combat-support`, copy the addon folder and `/reload`.
+2. **Outside combat**, enter `/swactivate bind`. This temporarily binds `Ctrl+F10` and the four arrow keys on a dedicated experimental controller.
+3. Press `Ctrl+F10` to open the combat wheel test. Press/release **Up**, **Right**, **Down**, **Left** separately and observe highlighting and reported selections.
+4. Test diagonal overlaps: hold **Up**, press **Right**, release both (NE); similarly test NW, SE and SW. Verify the selected result matches the diagonal on the last release.
+5. Repeat while actively autoattacking a mob in combat. Check errors, stuck keys, or missed key-up events. Ctrl+F10 should still toggle the panel.
+6. **After combat**, enter `/swactivate unbind` to restore arrow behavior; confirm normal SleightWheel still works outside combat.
+
+This is an input experiment, not a playable combat wheel; it does not cast, open other UI or affect 1.0.0. If selection triggers only on key-down, or cardinal/diagonal results behave strangely, report the exact sequence. That would identify a WoW client key-up limitation before we wire protected combat actions.
 
 ## Prototype stages
 - **A — secure smoke test:** a standalone preconfigured, user-clicked macro button works in and out of combat; no movement, visibility or settings changes at runtime.
