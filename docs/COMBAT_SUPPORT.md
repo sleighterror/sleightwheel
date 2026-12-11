@@ -1,6 +1,6 @@
 # SleightWheel combat support: experimental design
 
-Status: Phases A and B passed in-game; Phase C eight-direction secure input prototype committed for testing. Normal SleightWheel wheel behavior is unchanged.
+Status: Phases A, B and C passed in-game; experimental Phase D macro dispatch committed for testing. Normal SleightWheel wheel behavior is unchanged.
 Base: released 1.0.0. Intended milestone: 1.1.x, after WoW Forever client tests.
 
 ## Goal
@@ -57,6 +57,19 @@ The separate static panel now shows eight directions and selected direction labe
 6. **After combat**, enter `/swactivate unbind` to restore arrow behavior; confirm normal SleightWheel still works outside combat.
 
 This is an input experiment, not a playable combat wheel; it does not cast, open other UI or affect 1.0.0. If selection triggers only on key-down, or cardinal/diagonal results behave strangely, report the exact sequence. That would identify a WoW client key-up limitation before we wire protected combat actions.
+
+## Phase D: secure directional macro dispatch (not released)
+The Phase C test wheel can now be configured with existing, named player macros in its eight slots. All bindings and macro references are installed **outside combat**. Its selection logic writes secure action attributes in the protected hardware-click handler, then automatically closes the experimental wheel on the final key release. Ordinary wheel functionality remains unchanged.
+
+1. Pull the experimental branch and install the test addon. Run `/reload`.
+2. Create a harmless named player macro `SWCombatTest` with `/say SleightWheel D test`.
+3. Out of combat, run `/swactivate macro 1 SWCombatTest`. Optional: assign a second macro with `/swactivate macro 2 OTHER_NAME`.
+4. Run `/swactivate bind` and press **Ctrl+F10** to open the experimental wheel. Tap **Up** and release: the assigned macro should fire once, and the test panel should close.
+5. Repeat during combat while autoattacking. Confirm the macro fires, no blocked-action errors occur, and the panel closes.
+6. Test NE by overlapping Up then Right before releasing both; verify only the assigned NE macro fires. Empty slots should never execute an action.
+7. After combat, `/swactivate clear 1` clears the slot and `/swactivate unbind` restores normal arrow behavior.
+
+If secure macro dispatch does not execute on key release, **do not modify global action-button CVars**. Report whether the selection text appeared and whether any blocked-action message or Lua error occurred; we will adjust the secure click dispatch model. No configuration persists through `/reload` and no action is changed in the production wheel.
 
 ## Prototype stages
 - **A — secure smoke test:** a standalone preconfigured, user-clicked macro button works in and out of combat; no movement, visibility or settings changes at runtime.
