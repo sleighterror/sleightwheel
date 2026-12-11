@@ -66,8 +66,11 @@ function SW.ResetActivation()
 end
 local listener = CreateFrame("Frame")
 listener:RegisterEvent("MODIFIER_STATE_CHANGED")
+local function toggleCurrent()
+    if SW.CombatLiveToggle and SW.CombatLiveToggle() then return end
+    SleightWheel_Toggle()
+end
 local function modifierChanged(key,state)
-    if SW.CombatLiveActive and SW.CombatLiveActive() then return end
     if key ~= SW.config.activationKey then return end
     if observedKey == key and observedDown == state then return end
     observedKey, observedDown = key, state
@@ -76,12 +79,14 @@ local function modifierChanged(key,state)
         if (SW.management and SW.management:IsShown()) or GetCurrentKeyBoardFocus() or InCombatLockdown() then SW.ResetActivation() return end
         pressedAt = now
         if SW.config.activationMode == "hold" then
-            if not SW.frame:IsShown() then SleightWheel_Toggle() end
+            if not SW.frame:IsShown() then toggleCurrent() end
             holdOpened = SW.frame:IsShown()
         end
     elseif state == 0 then
         if SW.config.activationMode == "hold" then
-            if holdOpened then SW.Close() end
+            if holdOpened then
+                if not (SW.CombatLiveToggle and SW.CombatLiveToggle()) then SW.Close() end
+            end
             SW.ResetActivation()
             return
         end
@@ -91,10 +96,10 @@ local function modifierChanged(key,state)
         if duration > SW.config.maxTapDuration or GetCurrentKeyBoardFocus() or InCombatLockdown() then lastTap = nil return end
         if SW.config.activationMode == "single" then
             lastTap = nil
-            SleightWheel_Toggle()
+            toggleCurrent()
         elseif lastTap and now-lastTap <= SW.config.doubleTapWindow then
             lastTap = nil
-            SleightWheel_Toggle()
+            toggleCurrent()
         else lastTap = now end
     end
 end
