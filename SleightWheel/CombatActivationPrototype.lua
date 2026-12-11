@@ -204,7 +204,7 @@ SlashCmdList.SLEIGHTWHEELACTIVATE = function(message)
     local cmd = (verb or ""):lower()
     if cmd == "status" then
         print("SleightWheel input prototype:", bound and "Ctrl+F10 + arrows bound" or "unbound",
-            panel:IsShown() and "panel open" or "panel closed")
+            (live and SW.frame:IsShown() or panel:IsShown()) and "wheel open" or "wheel closed")
         print("Combat wheel: "..(wheelName or "(none selected)")..(live and " [existing visual]" or " [test visual]"))
         for i=1,8 do if macroNames[i] then print(labels[i]..": "..macroNames[i]) end end
         return
