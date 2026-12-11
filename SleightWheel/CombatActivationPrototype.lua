@@ -40,8 +40,34 @@ end
 highlight(nil)
 panel:Hide()
 
-local control = CreateFrame("Frame", "SleightWheelCombatDirectionControl", UIParent, "SecureHandlerBaseTemplate")
+local control = CreateFrame("Frame", "SleightWheelCombatDirectionControl", UIParent, "SecureHandlerStateTemplate")
 control:SetFrameRef("panel", panel)
+-- EXPERIMENT: secure combat-only modifier hold visibility. This runs in a
+-- restricted handler, unlike the normal double-tap Lua listener.
+-- Only the already-prepared macro snapshot is executed; no Lua state changes
+-- or binding registration happens while in combat.
+control:SetAttribute("_onstate-holdwheel", [[
+    local p = self:GetFrameRef("panel")
+    if newstate == "on" then
+        if not self:GetAttribute("live") or not self:GetAttribute("enabled") then return end
+        self:SetAttribute("holdOpen", true)
+        for d=1,4 do self:SetAttribute("held"..d, false) end
+        self:SetAttribute("selected", nil)
+        self:SetAttribute("armed", true)
+        for d=1,4 do
+            self:SetBindingClick(true, self:GetAttribute("key"..d),
+                "SleightWheelCombatDirectionTest"..d, "LeftButton")
+        end
+        p:Show()
+        self:SetAttribute("holdOpenCount", (self:GetAttribute("holdOpenCount") or 0)+1)
+    elseif self:GetAttribute("holdOpen") then
+        self:SetAttribute("holdOpen", false)
+        self:SetAttribute("armed", false)
+        self:SetAttribute("highlight", 0)
+        self:ClearBindings()
+        p:Hide()
+    end
+]])
 local toggle = CreateFrame("Button", "SleightWheelCombatToggleButton", UIParent, "SecureHandlerClickTemplate")
 toggle:SetSize(1, 1)
 toggle:SetPoint("TOPLEFT", UIParent, "TOPLEFT", 1, -1)
@@ -57,6 +83,7 @@ toggle:SetAttribute("_onclick", [[
         p:Hide()
         c:SetAttribute("armed", false)
         c:SetAttribute("highlight", 0)
+        c:SetAttribute("holdOpen", false)
         c:ClearBindings()
     else
         for d=1,4 do c:SetAttribute("held"..d, false) end
@@ -107,6 +134,7 @@ local pre = [[
             self:SetAttribute("macro", macro)
         end
         control:SetAttribute("armed", false)
+        control:SetAttribute("holdOpen", false)
         control:ClearBindings()
         control:GetFrameRef("panel"):Hide()
     end
@@ -145,6 +173,7 @@ for _, button in ipairs(SW.combatVisualButtons or {}) do
             and self:GetAttribute("type") == "macro" then
             control:SetAttribute("mouseCloseCount", (control:GetAttribute("mouseCloseCount") or 0) + 1)
             control:SetAttribute("armed", false)
+            control:SetAttribute("holdOpen", false)
             control:SetAttribute("highlight", 0)
             control:ClearBindings()
             control:GetFrameRef("panel"):Hide()
@@ -189,31 +218,11 @@ function SW.CombatLiveSync()
         updateSnapshot()
     end
 end
--- Experimental check: let native Alt activation attempt to show the
--- same visual frame during combat; WoW may reject the protected Show.
--- Never update secure bindings/attributes from insecure combat callbacks.
-local combatAltWarningShown = false
+-- Combat activation is now owned by the restricted modifier-state
+-- handler. Normal double-tap activation remains outside combat only.
 function SW.CombatLiveToggle()
     if not (live and bound) then return false end
-    if InCombatLockdown() then
-        if SW.frame:IsShown() then
-            -- Do not attempt insecure Hide on a protected frame in combat.
-            if not combatAltWarningShown then
-                print("SleightWheel experiment: Alt received in combat; secure Hide is restricted.")
-                combatAltWarningShown = true
-            end
-            return true
-        end
-        local ok, err = pcall(function() SW.frame:Show() end)
-        if not ok then
-            print("SleightWheel: WoW blocked Alt combat opening: "..tostring(err))
-        elseif not SW.frame:IsShown() then
-            print("SleightWheel: Alt combat opening was attempted, but WoW did not show the wheel.")
-        else
-            print("SleightWheel: Alt opened the wheel during combat (experimental).")
-        end
-        return true
-    end
+    if InCombatLockdown() then return true end
     if SW.frame:IsShown() then
         control:SetAttribute("armed", false)
         control:SetAttribute("highlight", 0)
@@ -309,10 +318,18 @@ local function autoEnable()
         control:SetAttribute("key"..i, SW.config[key])
     end
     if not updateSnapshot() then live=false; control:SetAttribute("live", false); return end
-    SetOverrideBindingClick(control, false, "CTRL-F10",
-        "SleightWheelCombatToggleButton", "LeftButton")
+    -- Enabled automatically after load, no additional combat launcher binding.
+    -- Secure mod state can only distinguish the modifier family, not left/right.
+    local modifier = ({LALT="alt",RALT="alt",LCTRL="ctrl",RCTRL="ctrl",
+                       LSHIFT="shift",RSHIFT="shift"})[SW.config.activationKey]
+    control:SetAttribute("enabled", modifier ~= nil)
+    if modifier then
+        RegisterStateDriver(control, "holdwheel",
+            "[combat,mod:"..modifier.."] on; off")
+    end
     bound = true
-    print("SleightWheel combat experiment: existing wheel enabled. Normal Alt out of combat; Ctrl+F10 in combat.")
+    print("SleightWheel combat experiment: normal wheel prepared. Double-tap outside combat; HOLD "..
+        (modifier or "(none)").." during combat.")
 end
 local init = CreateFrame("Frame")
 init:RegisterEvent("PLAYER_LOGIN")
@@ -329,7 +346,7 @@ SlashCmdList.SLEIGHTWHEELACTIVATE = function(message)
         print("SleightWheel input prototype:", bound and "Ctrl+F10 + arrows bound" or "unbound",
             (live and SW.frame:IsShown() or panel:IsShown()) and "wheel open" or "wheel closed")
         print("Combat wheel: "..(wheelName or "(none selected)")..(live and " [existing visual]" or " [test visual]"))
-        print("Secure activations:", control:GetAttribute("activationCount") or 0,
+        print("Secure hold opens:", control:GetAttribute("holdOpenCount") or 0,
             "Secure mouse closes:", control:GetAttribute("mouseCloseCount") or 0,
             "Armed:", tostring(control:GetAttribute("armed")))
         for i=1,8 do if macroNames[i] then print(labels[i]..": "..macroNames[i]) end end
