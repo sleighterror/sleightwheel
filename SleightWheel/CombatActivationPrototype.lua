@@ -2,6 +2,7 @@ local _, SW = ...
 -- EXPERIMENTAL Phase D: preconfigured macro selection in combat; production wheel unchanged.
 -- All handlers, bindings and visible frames are prepared outside combat.
 -- Existing macro-only saved wheel slots can be snapshotted outside combat.
+-- Experimental live mode reuses the existing SW.frame rendering.
 
 local panel = CreateFrame("Frame", "SleightWheelCombatTestPanel", UIParent, "SecureHandlerBaseTemplate")
 panel:SetSize(345, 345)
@@ -113,7 +114,7 @@ for i = 1, 4 do
 end
 control:SetScript("OnAttributeChanged", function(_, key, value)
     if key == "highlight" then
-        highlight(value ~= 0 and value or nil)
+        if live then SW.Highlight(value ~= 0 and value or nil) else highlight(value ~= 0 and value or nil) end
     elseif key == "picked" then
         if value ~= 0 and labels[value] then
             result:SetText("Selected: " .. labels[value])
@@ -126,9 +127,11 @@ end)
 
 control:SetFrameRef("panel", panel)
 local macroNames = {}
+local live = false
 local wheelID = nil
 local wheelName = nil
 local bound = false
+function SW.CombatLiveActive() return live and bound end
 
 local function findSelectedWheel()
     if not wheelID then return end
@@ -202,13 +205,39 @@ SlashCmdList.SLEIGHTWHEELACTIVATE = function(message)
     if cmd == "status" then
         print("SleightWheel input prototype:", bound and "Ctrl+F10 + arrows bound" or "unbound",
             panel:IsShown() and "panel open" or "panel closed")
-        print("Combat wheel: "..(wheelName or "(none selected)"))
+        print("Combat wheel: "..(wheelName or "(none selected)")..(live and " [existing visual]" or " [test visual]"))
         for i=1,8 do if macroNames[i] then print(labels[i]..": "..macroNames[i]) end end
         return
     end
-    if cmd == "wheel" then selectWheel(rest); return end
+    if cmd == "wheel" then
+        if live then print("SleightWheel: exit live mode to select another wheel."); return end
+        selectWheel(rest); return
+    end
+    if cmd == "live" or cmd == "test" then
+        if InCombatLockdown() or bound then
+            print("SleightWheel: unbind and leave combat before switching visuals.")
+            return
+        end
+        if cmd == "live" then
+            SW.Close()
+            if not SW.menus or not SW.menus[SW.page] then return end
+            wheelID = SW.menus[SW.page].id
+            if not updateSnapshot() then return end
+            SW.Refresh()
+            control:SetFrameRef("panel", SW.frame)
+            toggle:SetFrameRef("panel", SW.frame)
+            live = true
+            print("SleightWheel: existing wheel visuals armed for '"..wheelName.."'.")
+        else
+            control:SetFrameRef("panel", panel)
+            toggle:SetFrameRef("panel", panel)
+            live = false
+            print("SleightWheel: isolated prototype visuals restored.")
+        end
+        return
+    end
     if cmd ~= "bind" and cmd ~= "unbind" and cmd ~= "macro" and cmd ~= "clear" and cmd ~= "refresh" then
-        print("SleightWheel: /swactivate wheel NAME | refresh | bind | unbind | status")
+        print("SleightWheel: /swactivate live | test | wheel NAME | refresh | bind | unbind | status")
         print("Experimental manual slots: /swactivate macro N MACRO_NAME | clear N")
         return
     end
@@ -222,6 +251,7 @@ SlashCmdList.SLEIGHTWHEELACTIVATE = function(message)
         return
     end
     if cmd == "macro" or cmd == "clear" then
+        if live then print("SleightWheel: manual slots disabled in live mode."); return end
         -- Manual testing overrides are independent of a selected saved wheel.
         wheelID, wheelName = nil, nil
         local number, name = rest:match("^(%d+)%s*(.-)%s*$")
@@ -240,6 +270,7 @@ SlashCmdList.SLEIGHTWHEELACTIVATE = function(message)
         return
     end
     if cmd == "bind" then
+        if live then SW.Close(); SW.Refresh() end
         if wheelID and not updateSnapshot() then
             print("SleightWheel: could not arm the selected wheel.")
             return
@@ -251,12 +282,12 @@ SlashCmdList.SLEIGHTWHEELACTIVATE = function(message)
             SetOverrideBindingClick(control, false, key, "SleightWheelCombatDirectionTest"..i, "LeftButton")
         end
         bound = true
-        print("SleightWheel armed. Ctrl+F10 toggles; arrow release executes configured macro.")
+        print("SleightWheel armed. Ctrl+F10 toggles "..(live and "the normal wheel visuals." or "the test panel."))
     else
         ClearOverrideBindings(control)
         bound = false
         control:SetAttribute("armed", false)
-        panel:Hide()
+        if live then SW.frame:Hide() else panel:Hide() end
         highlight(nil)
         print("SleightWheel input prototype disarmed.")
     end
