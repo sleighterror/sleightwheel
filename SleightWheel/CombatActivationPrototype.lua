@@ -1,59 +1,152 @@
 local _, SW = ...
--- Phase B experimental secure activation. Does NOT operate the production wheel.
--- Only a static visual test panel is toggled; no macros, pages or actions yet.
+-- EXPERIMENTAL Phase C. This does not operate the production wheel.
+-- All handlers, bindings and visible frames are prepared outside combat.
+-- The test wheel only reports selections; it cannot run gameplay actions.
+
 local panel = CreateFrame("Frame", "SleightWheelCombatTestPanel", UIParent, "SecureHandlerBaseTemplate")
-panel:SetSize(250, 115)
-panel:SetPoint("CENTER", UIParent, "CENTER", 0, 145)
+panel:SetSize(345, 345)
+panel:SetPoint("CENTER", UIParent, "CENTER", 0, 100)
 panel:SetFrameStrata("DIALOG")
 local background = panel:CreateTexture(nil, "BACKGROUND")
 background:SetAllPoints()
 background:SetTexture("Interface\\Buttons\\WHITE8X8")
 background:SetVertexColor(.035, .045, .09, .95)
 local title = panel:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
-title:SetPoint("TOP", 0, -20)
-title:SetText("SleightWheel COMBAT TEST")
+title:SetPoint("CENTER", 0, 40)
+title:SetText("COMBAT WHEEL TEST")
 local info = panel:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-info:SetPoint("TOP", title, "BOTTOM", 0, -10)
-info:SetText("Secure toggle: Ctrl+F10\nNo gameplay actions enabled")
+info:SetPoint("TOP", title, "BOTTOM", 0, -8)
+info:SetText("Ctrl+F10: toggle | Arrow keys: choose")
+local result = panel:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+result:SetPoint("CENTER", 0, -14)
+result:SetText("No selection yet")
+local labels = {"N", "NE", "E", "SE", "S", "SW", "W", "NW"}
+local segments = {}
+for i = 1, 8 do
+    local a = math.rad(90 - (i-1)*45)
+    local text = panel:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
+    text:SetPoint("CENTER", panel, "CENTER", math.cos(a)*130, math.sin(a)*130)
+    text:SetText(labels[i])
+    segments[i] = text
+end
+local function highlight(index)
+    for i, segment in ipairs(segments) do
+        if index == i then segment:SetTextColor(1, .82, .18)
+        else segment:SetTextColor(.6, .65, .75) end
+    end
+end
+highlight(nil)
 panel:Hide()
 
+local control = CreateFrame("Frame", "SleightWheelCombatDirectionControl", UIParent, "SecureHandlerBaseTemplate")
+control:SetFrameRef("panel", panel)
 local toggle = CreateFrame("Button", "SleightWheelCombatToggleButton", UIParent, "SecureHandlerClickTemplate")
--- A bound click target must remain shown, even while the test panel is hidden.
 toggle:SetSize(1, 1)
 toggle:SetPoint("TOPLEFT", UIParent, "TOPLEFT", 1, -1)
 toggle:RegisterForClicks("LeftButtonUp")
+toggle:SetFrameRef("panel", panel)
+toggle:SetFrameRef("control", control)
 toggle:SetAttribute("_onclick", [[
     if button ~= "LeftButton" then return end
     local p = self:GetFrameRef("panel")
-    if p:IsShown() then p:Hide() else p:Show() end
+    local c = self:GetFrameRef("control")
+    if p:IsShown() then
+        p:Hide()
+        c:SetAttribute("armed", false)
+    else
+        for d=1,4 do c:SetAttribute("held"..d, false) end
+        c:SetAttribute("selected", nil)
+        c:SetAttribute("armed", true)
+        p:Show()
+    end
 ]])
-toggle:SetFrameRef("panel", panel)
-local bound = false
 
+-- Four cardinal hardware bindings; simultaneous presses map to diagonals.
+-- This intentionally mirrors the selection logic in the existing Secure.lua.
+local pre = [[
+    if not control:GetAttribute("armed") then return end
+    local d = self:GetAttribute("direction")
+    if down then
+        if control:GetAttribute("held"..d) then return end
+        control:SetAttribute("held"..d, true)
+    else
+        if not control:GetAttribute("held"..d) then return end
+        control:SetAttribute("held"..d, false)
+    end
+    local u = control:GetAttribute("held1") and 1 or 0
+    local r = control:GetAttribute("held2") and 1 or 0
+    local b = control:GetAttribute("held3") and 1 or 0
+    local l = control:GetAttribute("held4") and 1 or 0
+    local x, y = r-l, u-b
+    local index
+    if y==1 then index=x==1 and 2 or x==-1 and 8 or 1
+    elseif y==-1 then index=x==1 and 4 or x==-1 and 6 or 5
+    elseif x==1 then index=3 elseif x==-1 then index=7 end
+    if down then
+        control:SetAttribute("selected", index)
+        control:SetAttribute("highlight", index or 0)
+    elseif u+r+b+l==0 then
+        index=control:GetAttribute("selected")
+        control:SetAttribute("highlight", 0)
+        control:SetAttribute("picked", index or 0)
+        control:SetAttribute("selected", nil)
+    end
+]]
+for i = 1, 4 do
+    local b = CreateFrame("Button", "SleightWheelCombatDirectionTest"..i, UIParent, "SecureActionButtonTemplate")
+    b:SetSize(1, 1)
+    b:SetPoint("TOPLEFT", UIParent, "TOPLEFT", 1+i, -1)
+    b:RegisterForClicks("AnyDown", "AnyUp")
+    b:SetAttribute("useOnKeyDown", false)
+    b:SetAttribute("direction", i)
+    SecureHandlerWrapScript(b, "OnClick", control, pre)
+end
+control:SetScript("OnAttributeChanged", function(_, key, value)
+    if key == "highlight" then
+        highlight(value ~= 0 and value or nil)
+    elseif key == "picked" then
+        if value ~= 0 and labels[value] then
+            result:SetText("Selected: " .. labels[value])
+            print("SleightWheel combat input test: " .. labels[value])
+        else
+            result:SetText("No direction selected")
+        end
+    end
+end)
+
+local bound = false
+local directionKeys = {"UP", "RIGHT", "DOWN", "LEFT"}
 SLASH_SLEIGHTWHEELACTIVATE1 = "/swactivate"
 SlashCmdList.SLEIGHTWHEELACTIVATE = function(message)
     local cmd = (message or ""):match("^%s*(.-)%s*$"):lower()
     if cmd == "status" then
-        print("SleightWheel activation prototype:", bound and "Ctrl+F10 bound" or "unbound", panel:IsShown() and "panel open" or "panel closed")
+        print("SleightWheel input prototype:", bound and "Ctrl+F10 + arrows bound" or "unbound",
+            panel:IsShown() and "panel open" or "panel closed")
         return
     end
     if cmd ~= "bind" and cmd ~= "unbind" then
-        print("SleightWheel activation prototype: /swactivate bind | unbind | status")
+        print("SleightWheel input prototype: /swactivate bind | unbind | status")
         return
     end
     if InCombatLockdown() then
-        print("SleightWheel activation prototype: bind/unbind only OUT of combat.")
+        print("SleightWheel input prototype: bind/unbind only OUT of combat.")
         return
     end
     if cmd == "bind" then
-        -- Only this test binding is installed; no permanent user keybind writes.
-        SetOverrideBindingClick(toggle, false, "CTRL-F10", "SleightWheelCombatToggleButton", "LeftButton")
+        -- Override bindings are temporary and scoped to the test controller.
+        -- Never persist or install new bindings in combat.
+        SetOverrideBindingClick(control, false, "CTRL-F10", "SleightWheelCombatToggleButton", "LeftButton")
+        for i, key in ipairs(directionKeys) do
+            SetOverrideBindingClick(control, false, key, "SleightWheelCombatDirectionTest"..i, "LeftButton")
+        end
         bound = true
-        print("SleightWheel activation prototype: Ctrl+F10 toggles the test panel, including in combat.")
+        print("SleightWheel input prototype armed. Ctrl+F10 toggles; arrow keys select.")
     else
-        ClearOverrideBindings(toggle)
+        ClearOverrideBindings(control)
         bound = false
+        control:SetAttribute("armed", false)
         panel:Hide()
-        print("SleightWheel activation prototype: binding cleared, panel hidden.")
+        highlight(nil)
+        print("SleightWheel input prototype disarmed.")
     end
 end
