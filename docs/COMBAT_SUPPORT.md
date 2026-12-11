@@ -1,6 +1,6 @@
 # SleightWheel combat support: experimental design
 
-Status: Phases A–E passed in-game (Dec 11, 2026). Phase E verified real Sinister Strike damage through a macro assigned on a saved SleightWheel wheel, in combat, with no reported Lua or blocked-action errors. Phase D confirmed secure macro execution on directional release both inside and outside combat, automatic wheel closure, and no reported Lua/blocked-action errors. Normal SleightWheel wheel behavior is unchanged.
+Status: Phases A–E passed in-game (Dec 11, 2026). First experimental integration with EXISTING wheel visuals committed and awaiting in-game validation. Phase D confirmed secure macro execution on directional release both inside and outside combat, automatic wheel closure, and no reported Lua/blocked-action errors. Normal SleightWheel wheel behavior is unchanged.
 Base: released 1.0.0. Intended milestone: 1.1.x, after WoW Forever client tests.
 
 ## Goal
@@ -120,6 +120,19 @@ This validates the **saved-wheel → secure snapshot → directional hardware in
 - Preserve normal noncombat use of UI actions and nested wheels, and prohibit protected changes from insecure callbacks in combat.
 - Test activation key UX and cancellation independently before any release candidate.
 - Do not publish or merge until regression tests pass.
+
+## Phase F: experiment with existing wheel visuals (awaiting in-game test)
+This replaces the *visible panel* of the Phase E secure controller with the actual `SleightWheelFrame`. It does **not** enable all Blizzard UI operations or nested pages in combat. Secure directional macro selection remains the only combat action.
+
+1. Out of combat, select the desired wheel in normal SleightWheel (using scroll/normal navigation), then **close the normal wheel**. Use a wheel containing your existing `SWStrike` macro.
+2. `/swactivate live` snapshots the currently selected wheel (by immutable wheel ID), refreshes its existing icon/label layout, and points the secure controller at that real visual frame.
+3. `/swactivate status` confirms the snapshot and the `[existing visual]` mode.
+4. `/swactivate bind` temporarily assigns Ctrl+F10 and arrow keys.
+5. Out of combat, press Ctrl+F10, ensure the **real styled wheel** appears, then release the direction assigned to SWStrike. Confirm both spell execution and automatic closure.
+6. Repeat during combat while autoattacking. Test Ctrl+F10 to cancel an open wheel; test repeated opening after each close. Check Lua/blocked-action errors.
+7. After combat, `/swactivate unbind`, then `/swactivate test` to return to the separate prototype visuals. Normal modifier activation should continue working when the experimental live mode is disarmed.
+
+**Limits:** This test deliberately retains Ctrl+F10 and arrow keys. Existing wheel rendering is reused but the original modifier/double tap event handler remains insecure and is bypassed. Wheel switching with scroll, right-click cancellation, UI commands and nested navigation are disabled while this secure live mode is armed; non-macro slots close without executing. This is NOT "all actions in combat"; Blizzard protected restrictions cannot be bypassed. Only enable experimental mode out of combat. If the secure toggle fails to show the normal wheel or errors, unbind out of combat and report exact errors.
 
 ## Prototype stages
 - **A — secure smoke test:** a standalone preconfigured, user-clicked macro button works in and out of combat; no movement, visibility or settings changes at runtime.
