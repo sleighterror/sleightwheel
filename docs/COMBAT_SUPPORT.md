@@ -178,3 +178,10 @@ Client-specific behavior matters. Test on the user's WoW Forever client (interfa
 - Fix: outside combat, use `control:Execute([[ self:SetBindingClick(...) ]])` and `control:Execute([[ self:ClearBindings() ]])`; preserve existing secure snippets for combat.
 - Retest after pulling updated branch: install and `/reload` with no `/swactivate` commands. Check double-tap Alt outside combat, wheel close, arrow selection, Ctrl+F10 during combat and mouse click during combat, and any Lua errors.
 - Do not claim the unified controller works until this regression test passes.
+
+## Phase G regression retest: unified auto mode (Dec 11)
+User results: double-tap Alt and directional selection work out of combat; Sinister Strike executes on mouse or directional input when the wheel was opened before entering combat. Neither Alt nor Ctrl+F10 could newly open the wheel during combat. First activation displayed outdated/prototype visuals until scrolling, and mouse-click macro selection did not close the wheel during combat.
+
+Follow-up changes on experimental branch: startup now calls `SW.Refresh()` to render saved-wheel visuals and explicitly hides the standalone prototype. Secure mouse close checks the actual clicked button's macro attributes and visible panel, rather than depending on a potentially stale `armed` flag. For debugging, `/swactivate status` now prints `Secure activations` (incremented inside hardware-secure Ctrl+F10 handler), `Secure mouse closes`, and `Armed`.
+
+Retest after copying latest commit and `/reload` (no special activation commands): double Alt outside combat should immediately show the real current wheel. Verify mouse-close after macro from a wheel already open at combat start. While fully in combat with wheel closed, try Ctrl+F10 once and then run `/swactivate status` to inspect counter change **after leaving combat**. If counter increments but wheel remains closed, secure visibility/ref/taint needs investigation; if unchanged, activation binding/button click delivery is the next issue. Double-tap Alt during combat is not yet supported. Do not merge/release this build.
