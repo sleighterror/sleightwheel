@@ -22,8 +22,13 @@ local status = panel:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
 status:SetPoint("TOP", hint, "BOTTOM", 0, -8)
 local buttons = {}
 function SW.Highlight(index)
-    for i, b in ipairs(buttons) do
-        if i == index then b:LockHighlight() else b:UnlockHighlight() end
+    -- LockHighlight/UnlockHighlight on secure action buttons from an insecure
+    -- attribute callback can taint combat action dispatch. Update only text
+    -- while locked down; preserve native highlight outside combat.
+    if not InCombatLockdown() then
+        for i, b in ipairs(buttons) do
+            if i == index then b:LockHighlight() else b:UnlockHighlight() end
+        end
     end
     status:SetText(index and SW.ItemLabel(SW.menus[SW.page].items[index]) or "Choose a direction")
 end
