@@ -139,7 +139,8 @@ control:SetFrameRef("panel", panel)
 for _, button in ipairs(SW.combatVisualButtons or {}) do
     -- Post-click only: never hide the parent before the secure macro fires.
     SecureHandlerWrapScript(button, "OnClick", control, "", [[
-        if button == "LeftButton" and control:GetAttribute("armed") and control:GetAttribute("live") then
+        if button == "LeftButton" and control:GetAttribute("armed") and control:GetAttribute("live")
+            and control:GetAttribute("macro"..self:GetAttribute("combatSlot")) then
             control:SetAttribute("armed", false)
             control:SetAttribute("highlight", 0)
             control:ClearBindings()
