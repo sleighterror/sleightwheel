@@ -50,6 +50,7 @@ frame:SetScript("OnUpdate", function()
     end
 end)
 frame:SetScript("OnMouseWheel", function(self,delta)
+    if InCombatLockdown() or (SW.CombatLiveActive and SW.CombatLiveActive()) then return end
     if SW.SecureHeld() or next(held) then return end
     SW.rootPage=nil
     SW.page = ((SW.page-1 + (delta > 0 and -1 or 1)) % #SW.menus)+1
@@ -57,7 +58,7 @@ frame:SetScript("OnMouseWheel", function(self,delta)
     SW.frame:EnableKeyboard(not SW.StartSecure())
 end)
 frame:SetScript("OnMouseDown", function(self,button)
-    if button == "RightButton" then SW.Close() end
+    if button == "RightButton" and not InCombatLockdown() then SW.Close() end
 end)
 local lastTap, pressedAt, holdOpened, observedKey, observedDown
 function SW.ResetActivation()
@@ -66,6 +67,7 @@ end
 local listener = CreateFrame("Frame")
 listener:RegisterEvent("MODIFIER_STATE_CHANGED")
 local function modifierChanged(key,state)
+    if SW.CombatLiveActive and SW.CombatLiveActive() then return end
     if key ~= SW.config.activationKey then return end
     if observedKey == key and observedDown == state then return end
     observedKey, observedDown = key, state
