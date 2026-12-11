@@ -189,10 +189,31 @@ function SW.CombatLiveSync()
         updateSnapshot()
     end
 end
--- Native modifier activation may control the experimental live wheel OUTSIDE
--- combat. It cannot initiate a protected click or secure Show during combat.
+-- Experimental check: let native Alt activation attempt to show the
+-- same visual frame during combat; WoW may reject the protected Show.
+-- Never update secure bindings/attributes from insecure combat callbacks.
+local combatAltWarningShown = false
 function SW.CombatLiveToggle()
-    if not (live and bound) or InCombatLockdown() then return false end
+    if not (live and bound) then return false end
+    if InCombatLockdown() then
+        if SW.frame:IsShown() then
+            -- Do not attempt insecure Hide on a protected frame in combat.
+            if not combatAltWarningShown then
+                print("SleightWheel experiment: Alt received in combat; secure Hide is restricted.")
+                combatAltWarningShown = true
+            end
+            return true
+        end
+        local ok, err = pcall(function() SW.frame:Show() end)
+        if not ok then
+            print("SleightWheel: WoW blocked Alt combat opening: "..tostring(err))
+        elseif not SW.frame:IsShown() then
+            print("SleightWheel: Alt combat opening was attempted, but WoW did not show the wheel.")
+        else
+            print("SleightWheel: Alt opened the wheel during combat (experimental).")
+        end
+        return true
+    end
     if SW.frame:IsShown() then
         control:SetAttribute("armed", false)
         control:SetAttribute("highlight", 0)
