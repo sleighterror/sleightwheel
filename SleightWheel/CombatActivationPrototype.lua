@@ -127,6 +127,18 @@ control:SetScript("OnAttributeChanged", function(_, key, value)
 end)
 
 control:SetFrameRef("panel", panel)
+-- Mouse clicks on the real wheel should dismiss it just like directional release.
+-- A secure wrapper, rather than an ordinary HookScript, owns combat-time Hide.
+-- Do not alter the button's existing secure macro attributes.
+for _, button in ipairs(SW.combatVisualButtons or {}) do
+    SecureHandlerWrapScript(button, "OnClick", control, [[
+        if button == "LeftButton" and control:GetAttribute("armed") and control:GetAttribute("live") then
+            control:SetAttribute("armed", false)
+            control:SetAttribute("highlight", 0)
+            control:GetFrameRef("panel"):Hide()
+        end
+    ]])
+end
 local macroNames = {}
 local wheelID = nil
 local wheelName = nil
@@ -243,11 +255,13 @@ SlashCmdList.SLEIGHTWHEELACTIVATE = function(message)
             control:SetFrameRef("panel", SW.frame)
             toggle:SetFrameRef("panel", SW.frame)
             live = true
+            control:SetAttribute("live", true)
             print("SleightWheel: existing wheel visuals armed for '"..wheelName.."'.")
         else
             control:SetFrameRef("panel", panel)
             toggle:SetFrameRef("panel", panel)
             live = false
+            control:SetAttribute("live", false)
             print("SleightWheel: isolated prototype visuals restored.")
         end
         return
