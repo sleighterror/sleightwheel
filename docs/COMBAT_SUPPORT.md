@@ -1,6 +1,6 @@
 # SleightWheel combat support: experimental design
 
-Status: Phases A, B and C passed in-game; experimental Phase D macro dispatch committed for testing. Normal SleightWheel wheel behavior is unchanged.
+Status: Phases A, B, C and D passed in-game (Dec 11, 2026). Phase D confirmed secure macro execution on directional release both inside and outside combat, automatic wheel closure, and no reported Lua/blocked-action errors. Normal SleightWheel wheel behavior is unchanged.
 Base: released 1.0.0. Intended milestone: 1.1.x, after WoW Forever client tests.
 
 ## Goal
@@ -70,6 +70,23 @@ The Phase C test wheel can now be configured with existing, named player macros 
 7. After combat, `/swactivate clear 1` clears the slot and `/swactivate unbind` restores normal arrow behavior.
 
 If secure macro dispatch does not execute on key release, **do not modify global action-button CVars**. Report whether the selection text appeared and whether any blocked-action message or Lua error occurred; we will adjust the secure click dispatch model. No configuration persists through `/reload` and no action is changed in the production wheel.
+
+## Phase D results (reported by user, Dec 11, 2026)
+- PASS — named test macro executes outside combat.
+- PASS — experimental wheel closes after selection outside combat.
+- PASS — named test macro executes during combat.
+- PASS — experimental wheel closes after selection during combat.
+- PASS — no Lua errors or blocked-action errors observed.
+
+These results validate the core secure execution path on WoW Forever, not yet production-wheel integration. Additional regressions, diagonal macro dispatch, hold/double-tap activation, and actual gameplay spell macros remain to be tested.
+
+## Next milestone: integrate real menus conservatively
+- Build an **out-of-combat secure snapshot** of a chosen combat-capable wheel's eight existing named macro slots.
+- Reuse the Phase D secure selector/dispatch engine while retaining the current default UI behavior outside combat.
+- Define combat-safe activation that does not depend on insecure modifier event handlers.
+- Keep wheel editing, binding changes, normal UI actions, and any unsupported nested-page navigation disabled during combat.
+- Invalidate/rebuild snapshots only outside combat after edits, imports, macro changes, and reload.
+- Verify cancellation and overlapping direction release, then real combat spells, cooldowns, targeting and other addons.
 
 ## Prototype stages
 - **A — secure smoke test:** a standalone preconfigured, user-clicked macro button works in and out of combat; no movement, visibility or settings changes at runtime.
