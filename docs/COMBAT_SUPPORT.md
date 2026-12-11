@@ -1,6 +1,6 @@
 # SleightWheel combat support: experimental design
 
-Status: Phases A, B, C and D passed in-game (Dec 11, 2026). Phase D confirmed secure macro execution on directional release both inside and outside combat, automatic wheel closure, and no reported Lua/blocked-action errors. Normal SleightWheel wheel behavior is unchanged.
+Status: Phases A, B, C and D passed in-game (Dec 11, 2026). Saved-wheel snapshot prototype ready for testing. Phase D confirmed secure macro execution on directional release both inside and outside combat, automatic wheel closure, and no reported Lua/blocked-action errors. Normal SleightWheel wheel behavior is unchanged.
 Base: released 1.0.0. Intended milestone: 1.1.x, after WoW Forever client tests.
 
 ## Goal
@@ -87,6 +87,22 @@ These results validate the core secure execution path on WoW Forever, not yet pr
 - Keep wheel editing, binding changes, normal UI actions, and any unsupported nested-page navigation disabled during combat.
 - Invalidate/rebuild snapshots only outside combat after edits, imports, macro changes, and reload.
 - Verify cancellation and overlapping direction release, then real combat spells, cooldowns, targeting and other addons.
+
+## Phase E experimental saved-wheel snapshot (Sinister Strike test)
+The independent `Ctrl+F10` combat wheel can use the **existing named player macros** assigned to any one existing SleightWheel wheel, matched by its exact name or index. This does **not** replace the production radial interface or its original activation yet.
+
+1. In WoW create a macro named `SWStrike` with `#showtooltip Sinister Strike` and `/cast Sinister Strike`.
+2. Out of combat, use SleightWheel's ordinary Wheel Editor to place **SWStrike** as a named macro action on an existing wheel (for example the north slot of a new `Combat` wheel). This uses your normal SavedVariables wheel definitions.
+3. Pull and install `feature/combat-support`, then `/reload`.
+4. Enter `/swactivate wheel Combat` (or `/swactivate wheel` with no name to list the wheels). `/swactivate status` lists macro-equipped directions, and other actions remain empty.
+5. Out of combat, run `/swactivate bind`. `Ctrl+F10` opens the experimental selector, and the configured direction should execute your assigned macro when released.
+6. Find a hostile target in melee range with enough energy. While in combat, `Ctrl+F10`, press/release the configured direction, and confirm Sinister Strike actually deals damage. **Do not use a `/say` macro as proof of combat spell execution.**
+7. Out of combat, edit your macro or wheel and run `/swactivate refresh` to rebuild. `UPDATE_MACROS` and leaving combat also trigger a best-effort snapshot refresh, but wheel-editor edits can require a manual `refresh`.
+8. Out of combat, run `/swactivate unbind` to restore normal key behavior.
+
+Known limits: snapshot updates are forbidden in combat; your latest out-of-combat snapshot persists through a fight. Existing nested wheels, non-macro entries, combat activation via double-tap Alt, configurable directional keys, and the production wheel UI are not yet integrated. Manual `/swactivate macro N NAME` test overrides clear the selected saved wheel; select it again with `/swactivate wheel NAME`.
+
+**Do not publish:** this is a manually armed experiment, not a release candidate.
 
 ## Prototype stages
 - **A — secure smoke test:** a standalone preconfigured, user-clicked macro button works in and out of combat; no movement, visibility or settings changes at runtime.
