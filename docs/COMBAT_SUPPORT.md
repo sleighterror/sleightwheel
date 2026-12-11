@@ -1,6 +1,6 @@
 # SleightWheel combat support: experimental design
 
-Status: Phases A–E passed in-game (Dec 11, 2026). First experimental integration with EXISTING wheel visuals committed and awaiting in-game validation. Phase D confirmed secure macro execution on directional release both inside and outside combat, automatic wheel closure, and no reported Lua/blocked-action errors. Normal SleightWheel wheel behavior is unchanged.
+Status: Phases A–E passed in-game (Dec 11, 2026). Phase F visually opened but Alt activation was suppressed while armed and spell casting was not confirmed. Fixes committed for retesting; no Phase F pass claimed. Phase D confirmed secure macro execution on directional release both inside and outside combat, automatic wheel closure, and no reported Lua/blocked-action errors. Normal SleightWheel wheel behavior is unchanged.
 Base: released 1.0.0. Intended milestone: 1.1.x, after WoW Forever client tests.
 
 ## Goal
@@ -133,6 +133,18 @@ This replaces the *visible panel* of the Phase E secure controller with the actu
 7. After combat, `/swactivate unbind`, then `/swactivate test` to return to the separate prototype visuals. Normal modifier activation should continue working when the experimental live mode is disarmed.
 
 **Limits:** This test deliberately retains Ctrl+F10 and arrow keys. Existing wheel rendering is reused but the original modifier/double tap event handler remains insecure and is bypassed. Wheel switching with scroll, right-click cancellation, UI commands and nested navigation are disabled while this secure live mode is armed; non-macro slots close without executing. This is NOT "all actions in combat"; Blizzard protected restrictions cannot be bypassed. Only enable experimental mode out of combat. If the secure toggle fails to show the normal wheel or errors, unbind out of combat and report exact errors.
+
+## Phase F.1 corrective test (after Phase F regression)
+Observed: existing wheel opened but macro execution was uncertain, and normal double-tap Alt was suppressed while the experimental controller was bound.
+
+Code changes:
+- Preserve normal modifier double-tap / single / hold activation **out of combat** in experimental live mode; it now toggles the same secure-armed visual frame instead of taking the old, incompatible input path.
+- Avoid `LockHighlight` and `UnlockHighlight` on secure action buttons from insecure callbacks while in combat. That protected UI interaction was a possible cause of casting regression; not yet proven.
+- Do not claim double-tap Alt works **during combat**. The client forbids opening protected UI via this insecure event path; `Ctrl+F10` remains the verified hardware-secure activation.
+
+Retest: pull latest branch, install, `/reload`; out of combat, open normal wheel and select `Combat`, close it, `/swactivate live`, `/swactivate bind`. Verify both double-tap Alt **out of combat** and Ctrl+F10 (inside/outside combat) can open the wheel. Then try Sinister Strike with directional release during combat. Observe whether highlight and action occur. `/swactivate status` should still list `N: SWStrike`. After combat, `/swactivate unbind`, `/swactivate test`.
+
+If casting still fails, compare with `/swactivate unbind` → `/swactivate test` → `/swactivate wheel Combat` → `/swactivate bind` to validate that the isolated Phase E macro path still succeeds. Capture any Lua error or blocked-action message. This A/B test determines whether the remaining issue is specifically attached to the existing visual frame.
 
 ## Prototype stages
 - **A — secure smoke test:** a standalone preconfigured, user-clicked macro button works in and out of combat; no movement, visibility or settings changes at runtime.
