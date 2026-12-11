@@ -50,12 +50,14 @@ frame:SetScript("OnUpdate", function()
     end
 end)
 frame:SetScript("OnMouseWheel", function(self,delta)
-    if InCombatLockdown() or (SW.CombatLiveActive and SW.CombatLiveActive()) then return end
+    if InCombatLockdown() then return end
     if SW.SecureHeld() or next(held) then return end
     SW.rootPage=nil
     SW.page = ((SW.page-1 + (delta > 0 and -1 or 1)) % #SW.menus)+1
     SW.Refresh()
-    SW.frame:EnableKeyboard(not SW.StartSecure())
+    if not (SW.CombatLiveActive and SW.CombatLiveActive()) then
+        SW.frame:EnableKeyboard(not SW.StartSecure())
+    end
 end)
 frame:SetScript("OnMouseDown", function(self,button)
     if button == "RightButton" and not InCombatLockdown() then SW.Close() end
