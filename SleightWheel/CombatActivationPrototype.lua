@@ -154,10 +154,27 @@ local wheelName = nil
 local bound = false
 local updateSnapshot
 function SW.CombatLiveActive() return live and bound end
+-- SetBindingClick and ClearBindings are secure-handler methods. They are
+-- available in restricted snippets, NOT as ordinary Lua frame methods.
+-- These helpers run only outside combat; in-combat handlers use secure snippets.
+local function clearDirectionBindings()
+    control:Execute([[ self:ClearBindings() ]])
+end
+local function bindDirectionKeys()
+    for i,key in ipairs({"upKey","rightKey","downKey","leftKey"}) do
+        control:SetAttribute("key"..i, SW.config[key])
+    end
+    control:Execute([[
+        for i=1,4 do
+            self:SetBindingClick(true, self:GetAttribute("key"..i),
+                "SleightWheelCombatDirectionTest"..i, "LeftButton")
+        end
+    ]])
+end
 function SW.CombatLiveStop()
     if not (live and bound) or InCombatLockdown() then return end
     control:SetAttribute("armed", false)
-    control:ClearBindings()
+    clearDirectionBindings()
 end
 function SW.CombatLiveSync()
     if not (live and bound) or InCombatLockdown() then return end
@@ -176,16 +193,13 @@ function SW.CombatLiveToggle()
     if SW.frame:IsShown() then
         control:SetAttribute("armed", false)
         control:SetAttribute("highlight", 0)
-        control:ClearBindings()
+        clearDirectionBindings()
         SW.frame:Hide()
     else
         for i=1,4 do control:SetAttribute("held"..i, false) end
         control:SetAttribute("selected", nil)
         control:SetAttribute("armed", true)
-        for i,key in ipairs({"upKey","rightKey","downKey","leftKey"}) do
-            control:SetBindingClick(true, SW.config[key],
-                "SleightWheelCombatDirectionTest"..i, "LeftButton")
-        end
+        bindDirectionKeys()
         SW.frame:Show()
     end
     return true
@@ -366,7 +380,7 @@ SlashCmdList.SLEIGHTWHEELACTIVATE = function(message)
         bound = true
         print("SleightWheel armed. Ctrl+F10 toggles "..(live and "the normal wheel visuals." or "the test panel."))
     else
-        control:ClearBindings()
+        clearDirectionBindings()
         ClearOverrideBindings(control)
         bound = false
         control:SetAttribute("armed", false)
