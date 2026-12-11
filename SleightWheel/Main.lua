@@ -10,7 +10,9 @@ function SW.OpenLinkedWheel(id)
     if not target then print("SleightWheel: Linked wheel no longer exists."); SW.Close(); return end
     SW.rootPage=SW.rootPage or SW.page
     SW.StopSecure(); SW.page=target; SW.Refresh()
-    SW.frame:EnableKeyboard(not SW.StartSecure())
+    if not (SW.CombatLiveActive and SW.CombatLiveActive()) then
+        SW.frame:EnableKeyboard(not SW.StartSecure())
+    end
 end
 function SW.Select(index)
     if not SW.frame:IsShown() then return end
