@@ -56,10 +56,15 @@ toggle:SetAttribute("_onclick", [[
         p:Hide()
         c:SetAttribute("armed", false)
         c:SetAttribute("highlight", 0)
+        c:ClearBindings()
     else
         for d=1,4 do c:SetAttribute("held"..d, false) end
         c:SetAttribute("selected", nil)
         c:SetAttribute("armed", true)
+        for d=1,4 do
+            c:SetBindingClick(true, c:GetAttribute("key"..d),
+                "SleightWheelCombatDirectionTest"..d, "LeftButton")
+        end
         p:Show()
     end
 ]])
@@ -101,6 +106,7 @@ local pre = [[
             self:SetAttribute("macro", macro)
         end
         control:SetAttribute("armed", false)
+        control:ClearBindings()
         control:GetFrameRef("panel"):Hide()
     end
 ]]
@@ -135,6 +141,7 @@ for _, button in ipairs(SW.combatVisualButtons or {}) do
         if button == "LeftButton" and control:GetAttribute("armed") and control:GetAttribute("live") then
             control:SetAttribute("armed", false)
             control:SetAttribute("highlight", 0)
+            control:ClearBindings()
             control:GetFrameRef("panel"):Hide()
         end
     ]])
@@ -151,11 +158,16 @@ function SW.CombatLiveToggle()
     if SW.frame:IsShown() then
         control:SetAttribute("armed", false)
         control:SetAttribute("highlight", 0)
+        control:ClearBindings()
         SW.frame:Hide()
     else
         for i=1,4 do control:SetAttribute("held"..i, false) end
         control:SetAttribute("selected", nil)
         control:SetAttribute("armed", true)
+        for i,key in ipairs({"upKey","rightKey","downKey","leftKey"}) do
+            control:SetBindingClick(true, SW.config[key],
+                "SleightWheelCombatDirectionTest"..i, "LeftButton")
+        end
         SW.frame:Show()
     end
     return true
@@ -305,15 +317,16 @@ SlashCmdList.SLEIGHTWHEELACTIVATE = function(message)
             print("SleightWheel: could not arm the selected wheel.")
             return
         end
-        -- Override bindings are temporary and scoped to the test controller.
-        -- Never persist or install new bindings in combat.
-        SetOverrideBindingClick(control, false, "CTRL-F10", "SleightWheelCombatToggleButton", "LeftButton")
-        for i, key in ipairs(directionKeys) do
-            SetOverrideBindingClick(control, false, key, "SleightWheelCombatDirectionTest"..i, "LeftButton")
+        -- Capture direction keys only while the wheel is open.
+        for i,key in ipairs({"upKey","rightKey","downKey","leftKey"}) do
+            control:SetAttribute("key"..i, SW.config[key])
         end
+        SetOverrideBindingClick(control, false, "CTRL-F10",
+            "SleightWheelCombatToggleButton", "LeftButton")
         bound = true
         print("SleightWheel armed. Ctrl+F10 toggles "..(live and "the normal wheel visuals." or "the test panel."))
     else
+        control:ClearBindings()
         ClearOverrideBindings(control)
         bound = false
         control:SetAttribute("armed", false)
