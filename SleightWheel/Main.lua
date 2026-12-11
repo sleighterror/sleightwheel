@@ -20,6 +20,12 @@ function SW.Select(index)
     SW.Execute(item)
 end
 function SleightWheel_Toggle()
+    -- Slash commands, minimap and modifier events are insecure in combat.
+    -- Only the protected hardware binding may show/hide the combat wheel.
+    if InCombatLockdown() then
+        print("SleightWheel: Use the combat-safe wheel binding while fighting.")
+        return
+    end
     if SW.CombatLiveActive and SW.CombatLiveActive() then
         if SW.CombatLiveToggle and SW.CombatLiveToggle() then return end
     end
