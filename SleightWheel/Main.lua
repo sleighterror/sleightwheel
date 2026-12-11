@@ -32,7 +32,9 @@ local events = CreateFrame("Frame")
 events:RegisterEvent("PLAYER_REGEN_DISABLED")
 events:RegisterEvent("ADDON_LOADED")
 events:SetScript("OnEvent", function(self,event,name)
-    if event == "PLAYER_REGEN_DISABLED" then SW.Close() SW.ResetActivation(); SW.CloseManagement()
+    if event == "PLAYER_REGEN_DISABLED" then
+        if not (SW.CombatLiveActive and SW.CombatLiveActive()) then SW.Close() end
+        SW.ResetActivation(); SW.CloseManagement()
     elseif name == "SleightWheel" then
         SleightWheelDB = SleightWheelDB or {}
         for k,v in pairs(SW.defaults) do if SleightWheelDB[k] == nil then SleightWheelDB[k] = v end end
