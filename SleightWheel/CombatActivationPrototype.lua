@@ -55,8 +55,15 @@ control:SetAttribute("_onstate-holdwheel", [[
         self:SetAttribute("selected", nil)
         self:SetAttribute("armed", true)
         for d=1,4 do
-            self:SetBindingClick(true, self:GetAttribute("key"..d),
+            local key = self:GetAttribute("key"..d)
+            self:SetBindingClick(true, key,
                 "SleightWheelCombatDirectionTest"..d, "LeftButton")
+            -- Modifier-held hardware input is often ALT-UP, not UP.
+            local prefix = self:GetAttribute("modPrefix")
+            if prefix then
+                self:SetBindingClick(true, prefix..key,
+                    "SleightWheelCombatDirectionTest"..d, "LeftButton")
+            end
         end
         p:Show()
         self:SetAttribute("holdOpenCount", (self:GetAttribute("holdOpenCount") or 0)+1)
@@ -323,6 +330,7 @@ local function autoEnable()
     local modifier = ({LALT="alt",RALT="alt",LCTRL="ctrl",RCTRL="ctrl",
                        LSHIFT="shift",RSHIFT="shift"})[SW.config.activationKey]
     control:SetAttribute("enabled", modifier ~= nil)
+    control:SetAttribute("modPrefix", modifier and modifier:upper().."-" or nil)
     if modifier then
         RegisterStateDriver(control, "holdwheel",
             "[combat,mod:"..modifier.."] on; off")
