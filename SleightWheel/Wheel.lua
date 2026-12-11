@@ -51,6 +51,9 @@ for i = 1, 8 do
     -- SetScript would replace the template handler and break protected execution.
     b:HookScript("OnClick",function(self,mouseButton)
         if mouseButton ~= "LeftButton" or not frame:IsShown() then return end
+        -- The experimental live wheel is controlled by a secure handler in combat.
+        -- Its normal insecure click callbacks must not attempt to close or navigate it.
+        if InCombatLockdown() then return end
         local item = SW.menus[SW.page].items[index]
         if item and item[4] == "macro" then
             if self:GetAttribute("type") ~= "macro" then
