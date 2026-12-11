@@ -1,7 +1,7 @@
 local _, SW = ...
 -- EXPERIMENTAL Phase D: preconfigured macro selection in combat; production wheel unchanged.
 -- All handlers, bindings and visible frames are prepared outside combat.
--- The test wheel only reports selections; it cannot run gameplay actions.
+-- Existing macro-only saved wheel slots can be snapshotted outside combat.
 
 local panel = CreateFrame("Frame", "SleightWheelCombatTestPanel", UIParent, "SecureHandlerBaseTemplate")
 panel:SetSize(345, 345)
@@ -126,7 +126,73 @@ end)
 
 control:SetFrameRef("panel", panel)
 local macroNames = {}
+local wheelID = nil
+local wheelName = nil
 local bound = false
+
+local function findSelectedWheel()
+    if not wheelID then return end
+    for _, wheel in ipairs(SW.menus or {}) do
+        if wheel.id == wheelID then return wheel end
+    end
+end
+
+local function updateSnapshot()
+    if InCombatLockdown() then return false end
+    local wheel = findSelectedWheel()
+    if not wheel then
+        if wheelID then
+            print("SleightWheel: selected combat wheel is missing; disarm and select another.")
+        end
+        return false
+    end
+    wheelName = wheel.name
+    for i=1,8 do
+        local item = wheel.items and wheel.items[i]
+        local name = item and item[4] == "macro" and item[2]
+        if name and (tonumber(GetMacroIndexByName(name)) or 0) <= 0 then
+            print("SleightWheel: missing macro in "..labels[i]..": "..name)
+            name = nil
+        end
+        macroNames[i] = name or nil
+        control:SetAttribute("macro"..i, macroNames[i])
+    end
+    print("SleightWheel: combat snapshot prepared for '"..wheelName.."'. Only macro slots execute.")
+    return true
+end
+
+local function selectWheel(inputName)
+    if InCombatLockdown() then
+        print("SleightWheel: choose combat wheel after combat.")
+        return
+    end
+    local needle = (inputName or ""):match("^%s*(.-)%s*$"):lower()
+    if needle == "" then
+        print("SleightWheel: /swactivate wheel WHEEL_NAME ; available wheels:")
+        for i,w in ipairs(SW.menus or {}) do print("  "..i..". "..w.name) end
+        return
+    end
+    local found
+    for i,w in ipairs(SW.menus or {}) do
+        if w.name:lower() == needle or tostring(i) == needle then
+            found=w
+            break
+        end
+    end
+    if not found then
+        print("SleightWheel: wheel not found: "..inputName)
+        return
+    end
+    wheelID=found.id
+    updateSnapshot()
+end
+
+local events=CreateFrame("Frame")
+events:RegisterEvent("PLAYER_REGEN_ENABLED")
+events:RegisterEvent("UPDATE_MACROS")
+events:SetScript("OnEvent", function()
+    if wheelID and not InCombatLockdown() then updateSnapshot() end
+end)
 local directionKeys = {"UP", "RIGHT", "DOWN", "LEFT"}
 SLASH_SLEIGHTWHEELACTIVATE1 = "/swactivate"
 SlashCmdList.SLEIGHTWHEELACTIVATE = function(message)
@@ -136,18 +202,28 @@ SlashCmdList.SLEIGHTWHEELACTIVATE = function(message)
     if cmd == "status" then
         print("SleightWheel input prototype:", bound and "Ctrl+F10 + arrows bound" or "unbound",
             panel:IsShown() and "panel open" or "panel closed")
+        print("Combat wheel: "..(wheelName or "(none selected)"))
         for i=1,8 do if macroNames[i] then print(labels[i]..": "..macroNames[i]) end end
         return
     end
-    if cmd ~= "bind" and cmd ~= "unbind" and cmd ~= "macro" and cmd ~= "clear" then
-        print("SleightWheel: /swactivate bind | unbind | status | macro N MACRO_NAME | clear N")
+    if cmd == "wheel" then selectWheel(rest); return end
+    if cmd ~= "bind" and cmd ~= "unbind" and cmd ~= "macro" and cmd ~= "clear" and cmd ~= "refresh" then
+        print("SleightWheel: /swactivate wheel NAME | refresh | bind | unbind | status")
+        print("Experimental manual slots: /swactivate macro N MACRO_NAME | clear N")
         return
     end
     if InCombatLockdown() then
         print("SleightWheel input prototype: bind/unbind only OUT of combat.")
         return
     end
+    if cmd == "refresh" then
+        if not wheelID then print("SleightWheel: select a wheel first with /swactivate wheel NAME.")
+        else updateSnapshot() end
+        return
+    end
     if cmd == "macro" or cmd == "clear" then
+        -- Manual testing overrides are independent of a selected saved wheel.
+        wheelID, wheelName = nil, nil
         local number, name = rest:match("^(%d+)%s*(.-)%s*$")
         local index = tonumber(number)
         if not index or index < 1 or index > 8 then
@@ -164,6 +240,10 @@ SlashCmdList.SLEIGHTWHEELACTIVATE = function(message)
         return
     end
     if cmd == "bind" then
+        if wheelID and not updateSnapshot() then
+            print("SleightWheel: could not arm the selected wheel.")
+            return
+        end
         -- Override bindings are temporary and scoped to the test controller.
         -- Never persist or install new bindings in combat.
         SetOverrideBindingClick(control, false, "CTRL-F10", "SleightWheelCombatToggleButton", "LeftButton")
