@@ -137,7 +137,8 @@ control:SetFrameRef("panel", panel)
 -- A secure wrapper, rather than an ordinary HookScript, owns combat-time Hide.
 -- Do not alter the button's existing secure macro attributes.
 for _, button in ipairs(SW.combatVisualButtons or {}) do
-    SecureHandlerWrapScript(button, "OnClick", control, [[
+    -- Post-click only: never hide the parent before the secure macro fires.
+    SecureHandlerWrapScript(button, "OnClick", control, "", [[
         if button == "LeftButton" and control:GetAttribute("armed") and control:GetAttribute("live") then
             control:SetAttribute("armed", false)
             control:SetAttribute("highlight", 0)
