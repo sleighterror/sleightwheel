@@ -1,5 +1,6 @@
 local _, SW = ...
 function SW.Close()
+    if SW.CombatLiveStop then SW.CombatLiveStop() end
     SW.StopSecure(); SW.frame:Hide()
     if SW.rootPage then SW.page=SW.rootPage; SW.rootPage=nil end
 end
@@ -19,6 +20,9 @@ function SW.Select(index)
     SW.Execute(item)
 end
 function SleightWheel_Toggle()
+    if SW.CombatLiveActive and SW.CombatLiveActive() then
+        if SW.CombatLiveToggle and SW.CombatLiveToggle() then return end
+    end
     if SW.frame:IsShown() then SW.Close() return end
     if SW.management and SW.management:IsShown() then return end
     if SW.editor and SW.editor:IsShown() then return end
