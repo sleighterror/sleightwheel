@@ -17,7 +17,7 @@ function SW.ResetInput()
     SW.Highlight(nil)
 end
 frame:SetScript("OnHide", function(self)
-    self:EnableKeyboard(false)
+    if not InCombatLockdown() then self:EnableKeyboard(false) end
     SW.ResetInput()
 end)
 frame:SetScript("OnKeyDown", function(self,key)
