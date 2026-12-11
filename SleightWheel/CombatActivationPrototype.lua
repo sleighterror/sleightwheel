@@ -22,6 +22,7 @@ local result = panel:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
 result:SetPoint("CENTER", 0, -14)
 result:SetText("No selection yet")
 local labels = {"N", "NE", "E", "SE", "S", "SW", "W", "NW"}
+local live = false
 local segments = {}
 for i = 1, 8 do
     local a = math.rad(90 - (i-1)*45)
@@ -127,7 +128,6 @@ end)
 
 control:SetFrameRef("panel", panel)
 local macroNames = {}
-local live = false
 local wheelID = nil
 local wheelName = nil
 local bound = false
