@@ -106,5 +106,6 @@ function SW.Refresh()
         b.label:SetText(SW.ItemLabel(item)..(item[4]=="wheel" and " >" or ""))
     end
     SW.ResetInput()
+    if SW.CombatLiveSync then SW.CombatLiveSync() end
 end
 
