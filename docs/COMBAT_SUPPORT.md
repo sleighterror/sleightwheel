@@ -1,3 +1,13 @@
+# SAFETY ALERT — Phase I Alt-hold state driver rolled back
+
+On December 14, 2026, entering combat with Phase I installed caused the WoW Forever client to freeze, requiring the user to force-close the game. **Do not continue testing Phase I.** The experimental changes to `CombatActivationPrototype.lua` and `Input.lua` have been reverted to pre-Phase-I commit `bbdc9d205e61d146c632e642e59ca05f833beb23`. Rollback commits: `d298a591e7545d78c97d662bf9bbeb3ab1790bcb` and `f54f0312a8d60915c8df6c1f1d6d22719f05c88d`.
+
+To recover: exit WoW; pull latest `feature/combat-support` and **replace the installed addon directory with the entire repository `SleightWheel` folder** (avoid stale files); restart client. Do not enter combat until the client loads normally. More conservative recovery is to temporarily install the known published `main`/1.0.0 addon, which does not contain the combat experiment.
+
+Likely regression area: new `RegisterStateDriver(control, "holdwheel", "[combat,mod:alt] on; off")` and its `_onstate-holdwheel` restricted handler, which attempted protected panel Show/Hide plus dynamic secure key binding changes during combat state transitions. The precise hang mechanism has NOT been confirmed; do not reintroduce this implementation without an isolated, bounded test and client-log evidence. No claim that the automatic combat opening works.
+
+---
+
 # SleightWheel combat support: experimental design
 
 Status: Phases A–E passed in-game (Dec 11, 2026). Phase I secure modifier-hold activation is implemented on the experimental branch and awaits in-game tests. Double-tap remains the out-of-combat gesture; hold configured modifier is the in-combat gesture. Phase D confirmed secure macro execution on directional release both inside and outside combat, automatic wheel closure, and no reported Lua/blocked-action errors. Normal SleightWheel wheel behavior is unchanged.
